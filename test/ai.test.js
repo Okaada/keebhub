@@ -2,15 +2,21 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { validChat, KEY_RE } from "../src/ai/openrouter.js";
 
-test("validChat: só modelo + mensagens system/user de tamanho limitado", () => {
+test("validChat: modelo + conversa curta system/user/assistant de tamanho limitado", () => {
   const ok = { model: "anthropic/claude-x", messages: [{ role: "system", content: "a" }, { role: "user", content: "b" }] };
   assert.equal(validChat(ok), true);
+  assert.equal(validChat({ ...ok, model: "openai/gpt-x:online" }), true); // busca na web do OpenRouter
+  const talk = [{ role: "system", content: "s" }, { role: "user", content: "u" }, { role: "assistant", content: "a" }, { role: "user", content: "u2" }];
+  assert.equal(validChat({ ...ok, messages: talk }), true);
   assert.equal(validChat(null), false);
   assert.equal(validChat({ ...ok, model: "a b" }), false);
   assert.equal(validChat({ ...ok, messages: [] }), false);
-  assert.equal(validChat({ ...ok, messages: [{ role: "assistant", content: "x" }] }), false);
+  assert.equal(validChat({ ...ok, messages: [{ role: "tool", content: "x" }] }), false);
+  assert.equal(validChat({ ...ok, messages: [{ role: "user", content: "u" }, { role: "system", content: "s" }, { role: "user", content: "u" }] }), false);
+  assert.equal(validChat({ ...ok, messages: [{ role: "user", content: "u" }, { role: "assistant", content: "a" }] }), false); // fecha com o usuário
   assert.equal(validChat({ ...ok, messages: [{ role: "user", content: "x".repeat(40001) }] }), false);
-  assert.equal(validChat({ ...ok, messages: Array(5).fill({ role: "user", content: "x" }) }), false);
+  assert.equal(validChat({ ...ok, messages: Array(25).fill({ role: "user", content: "x" }) }), false);
+  assert.equal(validChat({ ...ok, messages: Array(4).fill({ role: "user", content: "x".repeat(35000) }) }), false); // teto total
 });
 
 test("KEY_RE: aceita chave do OpenRouter, recusa o resto", () => {

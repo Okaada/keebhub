@@ -1,6 +1,8 @@
 // Frontend do configurador visual (vanilla ES modules).
 import { legendOf, kindOf, setLocale, keymapSvg } from "./legend.js";
 import { LOCALES, savedLocale } from "./charmap.js";
+import { initAssistant } from "./assistant.js";
+import { applyAssistantEdits } from "./assistantEdits.js";
 const SCALE = 1.0;
 const KEY_GAP = 6; // espaçamento visual entre teclas (tecla desenhada menor que a célula)
 
@@ -11,6 +13,10 @@ const state = {
   tester: false,
   pressed: new Set(), // posições atualmente pressionadas (tester)
   metrics: null,
+  assistMode: false,
+  // Pendentes antes de cada sugestão do assistente, presos ao `state.data` em que foram
+  // aplicadas: salvar, recarregar ou trocar de perfil troca o objeto e invalida o desfazer.
+  ai: { data: null, undo: [], changed: new Set() }, // changed = "layer:pos" da última sugestão
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -340,6 +346,7 @@ function renderBoard() {
     if (!state.tester && !state.comboMode && state.selected === pos) cls.push("selected");
     if (state.comboMode && currentCombo()?.positions.includes(String(pos))) cls.push("combo-on");
     if (state.tester && state.pressed.has(pos)) cls.push("pressed");
+    if (aiState().changed.has(`${state.active}:${pos}`)) cls.push("diff-modified");
     div.className = cls.join(" ");
     keyStyle(div, k);
     div.innerHTML =
@@ -349,6 +356,7 @@ function renderBoard() {
     if (state.comboMode) div.onclick = () => toggleComboKey(pos);
     else if (!state.tester) {
       div.onclick = () => {
+        if (state.assistMode) toggleAssistant(); // editar à mão sai do assistente; a conversa fica
         state.selected = pos;
         state.enc = null;
         render();
@@ -425,6 +433,7 @@ function renderPalette() {
   const el = $("#palette");
   if (state.tester) return renderTesterPanel(el);
   if (state.comboMode) return renderComboPanel(el);
+  if (state.assistMode) return el.replaceChildren(assistant.panel);
   if (state.enc != null) return renderEncoderPanel(el);
   if (state.selected == null) {
     el.innerHTML = '<p class="palette-empty">Selecione uma tecla para ver as funções disponíveis.</p>';
@@ -523,6 +532,7 @@ const currentCombo = () => (state.data.combos || [])[state.comboSel] || null;
 
 function toggleCombos() {
   if (state.tester) toggleTester();
+  if (state.assistMode) toggleAssistant();
   state.comboMode = !state.comboMode;
   $("#combos").classList.toggle("active", state.comboMode);
   state.selected = null;
@@ -643,6 +653,51 @@ function renderComboPanel(el) {
     render();
     flash("Combo apagado. Salve para gravar.");
   };
+}
+
+// ---- assistente de IA: sugestões viram mudanças pendentes, com desfazer ----
+function aiState() {
+  if (state.ai.data !== state.data) state.ai = { data: state.data, undo: [], changed: new Set() };
+  return state.ai;
+}
+
+const assistant = initAssistant({
+  data: () => state.data,
+  apply(edits) {
+    const ai = aiState();
+    const before = { layers: structuredClone(state.data.layers), combos: structuredClone(state.data.combos || []) };
+    const r = applyAssistantEdits(state.data, edits, { keyCount: state.data.layout.keyCount, catalog: state.data.catalog });
+    if (r.applied.length) {
+      ai.undo.push(before);
+      state.data.layers = r.layers;
+      state.data.combos = r.combos;
+      ai.changed = new Set(r.changed.map(([l, p]) => `${l}:${p}`));
+      if (r.changed.length && !r.changed.some(([l]) => l === state.active)) state.active = r.changed[0][0];
+      render();
+      flash("Sugestão aplicada. Revise e salve para gravar.");
+    }
+    return r;
+  },
+  // → { done, more }. Nada a desfazer depois que o keymap foi salvo ou recarregado.
+  undo() {
+    const ai = aiState();
+    const before = ai.undo.pop();
+    if (!before) return { done: false, more: false };
+    Object.assign(state.data, before);
+    state.active = Math.min(state.active, state.data.layers.length - 1);
+    ai.changed = new Set();
+    render();
+    return { done: true, more: ai.undo.length > 0 };
+  },
+});
+
+function toggleAssistant() {
+  if (state.tester) toggleTester();
+  if (state.comboMode) toggleCombos();
+  state.assistMode = !state.assistMode;
+  $("#assistant").classList.toggle("active", state.assistMode);
+  if (state.assistMode) { state.selected = null; state.enc = null; assistant.open(); }
+  render();
 }
 
 function render() {
@@ -1231,6 +1286,7 @@ function onKeyUp(e) {
 
 function toggleTester() {
   if (state.comboMode) toggleCombos();
+  if (state.assistMode) toggleAssistant();
   state.tester = !state.tester;
   $("#tester").classList.toggle("active", state.tester);
   state.pressed = new Set();
@@ -1285,6 +1341,7 @@ function escapeHtml(s) {
 $("#save").onclick = save;
 $("#tester").onclick = toggleTester;
 $("#combos").onclick = toggleCombos;
+$("#assistant").onclick = toggleAssistant;
 $("#reload").onclick = reload;
 $("#pull-build").onclick = pullFromBuildUI;
 $("#pull-visual-btn").onclick = () => setPullView("visual");

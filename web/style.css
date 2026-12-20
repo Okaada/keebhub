@@ -108,13 +108,13 @@ button.primary:hover { background: #f4eee0; border-color: #f4eee0; }
 button.ship { border: 2px solid var(--alpha); padding: 5px 11px; background: transparent; font-weight: 600; }
 button.ship:hover { background: rgba(233,225,207,.1); border-color: var(--alpha); }
 #tester.active, #combos.active { background: var(--alpha); color: var(--ink); border-color: var(--alpha); }
-select, input {
+select, input, textarea {
   font: inherit; font-size: 13px; color: var(--text);
   background: var(--bg-deep); border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 9px;
   transition: border-color .12s, box-shadow .12s;
 }
 input::placeholder { color: #8f8a7c; }
-select:focus, input:focus { outline: none; border-color: var(--alpha); box-shadow: 0 0 0 3px rgba(233,225,207,.2); }
+select:focus, input:focus, textarea:focus { outline: none; border-color: var(--alpha); box-shadow: 0 0 0 3px rgba(233,225,207,.2); }
 label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
 
 /* ---- abas de layer ---- */
@@ -502,3 +502,18 @@ main.guide {
 
 #coach-model { flex: 1; min-width: 220px; font-family: var(--mono); font-size: 13px; }
 #coach-model-info { margin: 8px 0 0; }
+
+/* Assistente de IA no painel lateral do editor */
+.assist .assist-log { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto; margin: 8px 0 10px; }
+.assist .assist-log:empty { display: none; }
+.assist-msg { font-size: 13px; line-height: 1.5; padding: 8px 10px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.assist-msg.user { align-self: flex-end; max-width: 88%; background: var(--panel-2); border: 1px solid var(--line); }
+.assist-msg.ai { border: 1px solid var(--line-strong); }
+.assist-msg.note { color: var(--muted); padding: 2px 0; }
+.assist-msg.err { color: var(--danger-text); border: 1px solid rgba(242,85,90,.6); }
+.assist-msg ul { margin: 4px 0 0; padding-left: 18px; white-space: normal; }
+.assist-list-title { margin: 8px 0 0; font-weight: 600; }
+.assist textarea { width: 100%; resize: vertical; font: inherit; font-size: 13px; }
+.assist-actions { display: flex; gap: 8px; margin-top: 8px; }
+.assist details { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+.assist details pre { max-height: 240px; white-space: pre-wrap; }
