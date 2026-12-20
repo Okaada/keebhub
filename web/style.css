@@ -107,7 +107,21 @@ button.primary { background: var(--alpha); color: var(--ink); border-color: var(
 button.primary:hover { background: #f4eee0; border-color: #f4eee0; }
 button.ship { border: 2px solid var(--alpha); padding: 5px 11px; background: transparent; font-weight: 600; }
 button.ship:hover { background: rgba(233,225,207,.1); border-color: var(--alpha); }
-#tester.active, #combos.active { background: var(--alpha); color: var(--ink); border-color: var(--alpha); }
+.group button.active { background: var(--alpha); color: var(--ink); border-color: var(--alpha); font-weight: 600; box-shadow: 0 2px 0 var(--alpha-edge); }
+button.quiet { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
+button.quiet:hover { background: var(--panel-2); color: var(--text); border-color: transparent; }
+.menu-btn { display: inline-flex; align-items: center; gap: 6px; }
+.menu-btn svg { opacity: .8; }
+.commit { display: flex; align-items: center; gap: 8px; margin-left: 6px; padding-left: 14px; border-left: 1px solid var(--line); }
+/* Menus da barra: popover nativo (Esc e clique fora fecham), posicionado sob o botão pelo app.js. */
+.menu { position: fixed; inset: auto; margin: 0; min-width: 210px; padding: 6px; background: var(--panel); color: var(--text); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: 0 4px 0 var(--edge); }
+.menu:popover-open { display: grid; gap: 2px; }
+.menu button { text-align: left; background: transparent; border-color: transparent; box-shadow: none; color: var(--text); padding: 7px 10px; }
+.menu button:hover, .menu button:focus-visible { background: var(--panel-2); border-color: transparent; outline: none; }
+.menu button.danger { color: var(--danger-text); }
+.menu button.hidden { display: none; }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 2px; }
+button:focus-visible { outline: 2px solid var(--alpha); outline-offset: 2px; }
 select, input, textarea {
   font: inherit; font-size: 13px; color: var(--text);
   background: var(--bg-deep); border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 9px;
@@ -267,6 +281,7 @@ dialog input, dialog select { width: 100%; }
 
 @media (max-width: 1100px) {
   main { flex-direction: column; align-items: stretch; }
+  .commit { margin-left: 0; padding-left: 0; border-left: 0; }
   .palette { position: static; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
