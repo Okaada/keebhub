@@ -123,9 +123,24 @@ curl -s -o /dev/null -w '%{http_code}\n' $B/ $B/editor $B/trainer        # 200 2
 curl -s -o /dev/null -w '%{http_code}\n' $B/api/gh/user                   # 401 (sem sessão)
 curl -s -o /dev/null -w '%{redirect_url}\n' $B/api/auth/login             # github.com/login/oauth/authorize?client_id=Iv…
 curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'origin: https://evil.example' $B/api/ai/chat   # 403
+curl -s $B/robots.txt | tail -1                                            # Sitemap: https://keebhub.dev/sitemap.xml
+curl -s -o /dev/null -w '%{http_code}\n' $B/sitemap.xml $B/social-preview.png   # 200 200 (og:image)
 ```
 
+Para ver a prévia de link (título, texto e imagem), cole a URL no
+[opengraph.xyz](https://www.opengraph.xyz) ou num chat. As redes guardam a prévia em cache: depois
+de trocar a imagem, ela pode demorar a mudar lá.
+
 `curl` não substitui abrir as páginas no navegador: ele não pega CSS ou script bloqueado por CSP.
+
+## Visitas
+
+O site não carrega script de análise: a CSP só permite scripts do próprio domínio. As visitas
+aparecem sem código nenhum no painel do Cloudflare, em Analytics da zona do domínio (pedidos,
+visitantes únicos, países), contadas pelo próprio Cloudflare a partir dos acessos. O Web
+Analytics com script (beacon) daria páginas mais visitadas e origem do tráfego, mas exige
+liberar `static.cloudflareinsights.com` na CSP e deixa de valer o "sem scripts de terceiros" de
+`docs/seguranca.md`.
 
 ## Integração Git: atenção às configurações de build
 
