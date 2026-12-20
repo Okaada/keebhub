@@ -85,7 +85,7 @@ h1 { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight
 h1 .sub { color: var(--muted); font-weight: 400; letter-spacing: 0; text-transform: none; }
 .brand-mark {
   width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
-  background: var(--k-hold); box-shadow: 0 3px 0 #9a6208, inset 0 -7px 0 rgba(0,0,0,.08);
+  background: var(--alpha); box-shadow: 0 3px 0 var(--alpha-edge), inset 0 -7px 0 rgba(0,0,0,.08);
 }
 .spacer { flex: 1; }
 .group { display: flex; gap: 2px; padding: 3px; background: var(--bg-deep); border: 1px solid var(--line); border-radius: var(--radius); }
