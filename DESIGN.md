@@ -182,7 +182,7 @@ This world replaces the earlier dark, amber-lit "Night Workbench". Confirmed rej
 - Every raised thing stands on a zero-blur molded edge; pressing closes the edge.
 - Flat sheet: no glows, gradients, blur or glass.
 - Rubik for headings, Hanken Grotesk for reading and interface, monospace for machines.
-- The amber keycap K brand mark is fixed.
+- The beige alpha keycap K brand mark (navy legend) is fixed.
 
 ## Colors
 
@@ -190,14 +190,14 @@ A two-material colorway (navy plastic and beige alpha keycaps) plus four family 
 
 ### Primary
 - **Navy Colorway** (#1f2a44): the page base on every surface and the image export background. Also the header background, so the header reads as part of the sheet, not a bar on top of it.
-- **Beige Alpha** (#e9e1cf): the alpha keycap fill, primary buttons, active tabs, selection rings and all primary text. One beige does both jobs, as on a real colorway where legends and alphas share a dye.
+- **Beige Alpha** (#e9e1cf): the alpha keycap fill, the brand mark K, primary buttons, active tabs, selection rings and all primary text. One beige does both jobs, as on a real colorway where legends and alphas share a dye.
 - **Alpha Edge** (#a79f8c): the molded edge under every beige keycap and primary button.
 - **Alpha Hot** (#f4eee0): hover fill of beige buttons; the pressed keycap in the tester uses a near-white (#fffaf0).
 - **Navy Ink** (#1f2a44): legend colour on every keycap, chip and beige button. Same value as the base by design: legends are printed in the colorway.
 
 ### Secondary (key families)
 - **Modifier Violet** (#a78bfa): modifier keycaps; the Shift cue in the trainer.
-- **Hold-Tap Amber** (#f5a524): hold-tap keycaps, the brand mark K, the loader press and diff count badges.
+- **Hold-Tap Amber** (#f5a524): hold-tap keycaps, the loader press and diff count badges.
 - **Layer Teal** (#2dd4bf): layer keycaps and the via-layer cue in the trainer, nothing else.
 - **Firmware Pink** (#f472b6): firmware and system keycaps.
 
@@ -308,7 +308,7 @@ Four beige keycaps pressed in sequence, each turning hold-tap amber at the botto
 - **Do** introduce a feature the way a kit is sold: its own small keycap set first, then its name and one line.
 - **Do** set keycodes, file names and counters in monospace, headings in Rubik, and everything else in Hanken Grotesk.
 - **Do** pair every diff colour with its + ~ − mark.
-- **Do** keep the amber keycap K brand mark unchanged.
+- **Do** keep the beige alpha keycap K brand mark unchanged. It is not amber: amber next to the name KeebHub reads like a well-known adult site's black-and-orange logo.
 
 ### Don't:
 - **Don't** use a dark background with glow, neon, or any blurred shadow.
