@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://keebhub.dev/</loc><xhtml:link rel="alternate" hreflang="pt-BR" href="https://keebhub.dev/" /><xhtml:link rel="alternate" hreflang="en" href="https://keebhub.dev/en/" /></url>
+  <url><loc>https://keebhub.dev/en/</loc><xhtml:link rel="alternate" hreflang="pt-BR" href="https://keebhub.dev/" /><xhtml:link rel="alternate" hreflang="en" href="https://keebhub.dev/en/" /></url>
+  <url><loc>https://keebhub.dev/editor</loc><xhtml:link rel="alternate" hreflang="pt-BR" href="https://keebhub.dev/editor" /><xhtml:link rel="alternate" hreflang="en" href="https://keebhub.dev/en/editor" /></url>
+  <url><loc>https://keebhub.dev/en/editor</loc><xhtml:link rel="alternate" hreflang="pt-BR" href="https://keebhub.dev/editor" /><xhtml:link rel="alternate" hreflang="en" href="https://keebhub.dev/en/editor" /></url>
+  <url><loc>https://keebhub.dev/trainer</loc><xhtml:link rel="alternate" hreflang="pt-BR" href="https://keebhub.dev/trainer" /><xhtml:link rel="alternate" hreflang="en" href="https://keebhub.dev/en/trainer" /></url>
+  <url><loc>https://keebhub.dev/en/trainer</loc><xhtml:link rel="alternate" hreflang="pt-BR" href="https://keebhub.dev/trainer" /><xhtml:link rel="alternate" hreflang="en" href="https://keebhub.dev/en/trainer" /></url>
+  <url><loc>https://keebhub.dev/docs</loc><xhtml:link rel="alternate" hreflang="pt-BR" href="https://keebhub.dev/docs" /><xhtml:link rel="alternate" hreflang="en" href="https://keebhub.dev/en/docs" /></url>
+  <url><loc>https://keebhub.dev/en/docs</loc><xhtml:link rel="alternate" hreflang="pt-BR" href="https://keebhub.dev/docs" /><xhtml:link rel="alternate" hreflang="en" href="https://keebhub.dev/en/docs" /></url>
+</urlset>

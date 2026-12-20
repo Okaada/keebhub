@@ -33,7 +33,16 @@ const toEnglish = (html) => html
   .replace(/href="\/en\/(editor|trainer)" title="Switch to English">EN</, 'href="/$1" title="Ver em português">PT<')
   .replace('href="https://okadasystems.com.br"', 'href="https://okadasystems.com.br/en/"')
   .replace(">Início</a>", ">Home</a>")
-  .replace(">Treino</a>", ">Trainer</a>");
+  .replace(">Treino</a>", ">Trainer</a>")
+  // Meta de compartilhamento: URL própria e texto em inglês.
+  .replace(/(rel="canonical" href="https:\/\/keebhub\.dev)\/(editor|trainer)"/, '$1/en/$2"')
+  .replace(/(property="og:url" content="https:\/\/keebhub\.dev)\/(editor|trainer)"/, '$1/en/$2"')
+  .replace('content="pt_BR"', 'content="en_US"')
+  .replace("Editor do KeebHub com o keymap de um Lily58", "KeebHub editor showing a Lily58 keymap")
+  .replaceAll("KeebHub — editor de keymap", "KeebHub — keymap editor")
+  .replaceAll("Edite o keymap ZMK do seu teclado no formato dele, veja o diff antes de salvar e mande pro build no seu GitHub.", "Edit your ZMK keymap on your keyboard's own shape, review the diff before saving and send it to the build on your GitHub.")
+  .replaceAll("KeebHub — treino de digitação", "KeebHub — typing trainer")
+  .replaceAll("Treine a digitação no seu próprio keymap ZMK, com mapa de erros por tecla e coach de IA opcional.", "Train your typing on your own ZMK keymap, with a per-key mistake map and an optional AI coach.");
 
 await mkdir("dist/en", { recursive: true });
 const pages = [
@@ -45,6 +54,8 @@ for (const [from, to, transform = (h) => h] of pages) {
   await writeFile(join("dist", to), versioned(transform(await readFile(join("web", from), "utf8"))));
 }
 await cp("web/favicon.svg", "dist/favicon.svg");
+for (const f of ["robots.txt", "sitemap.xml"]) await cp(join("web", f), join("dist", f));
+await cp("assets/social-preview.png", "dist/social-preview.png"); // og:image das páginas
 await cp("web/fonts", "dist/fonts", { recursive: true });
 await writeFile("dist/_headers", (await readFile("web/_headers", "utf8")) + "\n/a/*\n  Cache-Control: public, max-age=31536000, immutable\n");
 console.log("site: assets em " + base);
