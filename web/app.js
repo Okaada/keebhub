@@ -355,6 +355,7 @@ function renderBoard() {
     div.title = `pos ${pos}: &${b.ref} ${b.params.join(" ")}`.trim();
     if (state.comboMode) div.onclick = () => toggleComboKey(pos);
     else if (!state.tester) {
+      dragKey(div, pos);
       div.onclick = () => {
         if (state.assistMode) toggleAssistant(); // editar à mão sai do assistente; a conversa fica
         state.selected = pos;
@@ -364,6 +365,42 @@ function renderBoard() {
     }
     board.appendChild(div);
   });
+}
+
+// Arrastar uma tecla sobre outra troca as duas de lugar na layer aberta; com Alt (Option)
+// copia. Fica pendente como qualquer edição. Combos não mudam: apontam para posições físicas.
+const DRAG_TYPE = "application/x-keebhub-pos";
+function dragKey(div, pos) {
+  div.draggable = true;
+  div.ondragstart = (e) => {
+    e.dataTransfer.setData(DRAG_TYPE, String(pos));
+    e.dataTransfer.effectAllowed = "copyMove";
+    div.classList.add("dragging");
+  };
+  div.ondragend = () => div.classList.remove("dragging");
+  div.ondragover = (e) => {
+    if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = e.altKey ? "copy" : "move";
+    div.classList.add("drop-target");
+  };
+  div.ondragleave = () => div.classList.remove("drop-target");
+  div.ondrop = (e) => {
+    e.preventDefault();
+    div.classList.remove("drop-target");
+    const from = Number(e.dataTransfer.getData(DRAG_TYPE));
+    if (Number.isInteger(from) && from !== pos) moveKey(from, pos, e.altKey);
+  };
+}
+
+function moveKey(from, to, copy) {
+  const b = state.data.layers[state.active].bindings;
+  if (copy) b[to] = structuredClone(b[from]);
+  else [b[from], b[to]] = [b[to], b[from]];
+  state.selected = to;
+  state.enc = null;
+  render();
+  flash(copy ? "Tecla copiada. Salve para gravar." : "Teclas trocadas de lugar. Salve para gravar.");
 }
 
 // ---- encoders (sensor-bindings): um botão por encoder embaixo do teclado ----

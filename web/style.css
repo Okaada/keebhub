@@ -158,6 +158,9 @@ main { display: flex; gap: 20px; padding: 24px 20px 72px; align-items: flex-star
   transition: translate .07s, box-shadow .07s, filter .12s;
 }
 .key:hover { translate: 0 -1px; filter: brightness(1.05); }
+.key[draggable="true"] { cursor: grab; }
+.key.dragging { opacity: .4; }
+.key.drop-target { box-shadow: 0 0 0 2px var(--panel-2), 0 0 0 4px var(--alpha), 0 3px 0 color-mix(in srgb, var(--kc) 62%, #000); translate: 0 -2px; z-index: 1; }
 .key .tap { font-size: 14px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .key .hold { font-size: 9px; margin-top: 2px; color: color-mix(in srgb, var(--ink) 72%, var(--kc)); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .key.trans, .key.none { background: transparent; border: 1px dashed color-mix(in srgb, var(--alpha) 30%, transparent); box-shadow: none; }
