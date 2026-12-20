@@ -213,9 +213,9 @@ The technical documents are in Portuguese.
 - [`docs/arquitetura.md`](docs/arquitetura.md): modules, data flow, local vs. online mode.
 - [`docs/deploy.md`](docs/deploy.md): Cloudflare Pages, GitHub App, domain, caching.
 - [`docs/seguranca.md`](docs/seguranca.md): tokens, keys, proxy, CSP, what leaves the browser.
-- [`AGENTS.md`](AGENTS.md): rules for editing the `.keymap` with an agent.
+- [`AGENTS.md`](AGENTS.md): context for coding agents: map, invariants, how to work.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): conventions and pull requests.
-- `openspec/`: specifications of the local editor.
+- `openspec/`: specs of the early local editor (up to Oct 2026). Historical record, no longer kept up to date.
 
 ### Languages
 

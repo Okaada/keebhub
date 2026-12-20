@@ -212,9 +212,9 @@ Os documentos técnicos estão em português.
 - [`docs/arquitetura.md`](docs/arquitetura.md): módulos, fluxo de dados, modo local × online.
 - [`docs/deploy.md`](docs/deploy.md): Cloudflare Pages, GitHub App, domínio, cache.
 - [`docs/seguranca.md`](docs/seguranca.md): tokens, chaves, proxy, CSP, o que sai do navegador.
-- [`AGENTS.md`](AGENTS.md): regras para editar o `.keymap` com um agente.
+- [`AGENTS.md`](AGENTS.md): contexto para agentes de código: mapa, invariantes, como trabalhar.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): convenções e pull requests.
-- `openspec/`: especificações do editor local.
+- `openspec/`: specs do editor local da primeira fase (até out/2026). Registro histórico, não é mais atualizado.
 
 ### Idiomas
 
