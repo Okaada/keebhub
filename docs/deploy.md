@@ -135,12 +135,13 @@ de trocar a imagem, ela pode demorar a mudar lá.
 
 ## Visitas
 
-O site não carrega script de análise: a CSP só permite scripts do próprio domínio. As visitas
-aparecem sem código nenhum no painel do Cloudflare, em Analytics da zona do domínio (pedidos,
-visitantes únicos, países), contadas pelo próprio Cloudflare a partir dos acessos. O Web
-Analytics com script (beacon) daria páginas mais visitadas e origem do tráfego, mas exige
-liberar `static.cloudflareinsights.com` na CSP e deixa de valer o "sem scripts de terceiros" de
-`docs/seguranca.md`.
+O Cloudflare Web Analytics está ligado no projeto do Pages (painel → Web Analytics), em modo
+automático: o Cloudflare injeta o script dele em cada página HTML. A CSP de `web/_headers` libera
+só o que ele precisa (`static.cloudflareinsights.com` em `script-src` e `cloudflareinsights.com`
+em `connect-src`); sem isso o script é bloqueado e o painel fica vazio. Visitas, páginas e origem
+do tráfego aparecem em Analytics & Logs → Web Analytics.
+
+Os números de Analytics da zona (pedidos e visitantes únicos por IP) contam também robôs.
 
 ## Integração Git: atenção às configurações de build
 
