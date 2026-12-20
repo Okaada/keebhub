@@ -20,7 +20,7 @@ Para testar contra uma cópia do keymap sem tocar no seu perfil, use `ZMK_KEYMAP
 - `src/profiles/` — perfis de teclado.
 - `src/server.js` — servidor local (API + estáticos). `web/` — UI. `functions/` — servidor do site.
 - Visão completa em [`docs/arquitetura.md`](docs/arquitetura.md).
-- `openspec/` — specs e changes (o projeto é dirigido por spec: proposal → design → specs → tasks).
+- `openspec/` — specs e changes até out/2026 (registro histórico, defasado; o projeto não usa mais OpenSpec).
 
 ## Convenções
 

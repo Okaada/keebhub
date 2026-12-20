@@ -657,15 +657,11 @@ function render() {
 
 function showValidation(v) {
   const el = $("#validation");
-  if (!v) return el.classList.add("hidden");
+  // Válido não precisa de aviso fixo: só erros ficam na tela (avisos passageiros vão pelo flash).
+  if (!v || v.valid) return el.classList.add("hidden");
   el.classList.remove("hidden");
-  if (v.valid) {
-    el.className = "validation ok";
-    el.textContent = "✓ Keymap válido.";
-  } else {
-    el.className = "validation err";
-    el.innerHTML = `⚠ ${v.errors.length} problema(s):<ul>${v.errors.map((e) => `<li>${escapeHtml(e.message)}</li>`).join("")}</ul>`;
-  }
+  el.className = "validation err";
+  el.innerHTML = `⚠ ${v.errors.length} problema(s):<ul>${v.errors.map((e) => `<li>${escapeHtml(e.message)}</li>`).join("")}</ul>`;
 }
 
 // ---- ações ----

@@ -82,7 +82,7 @@ export const EXACT = {
   "Behavior fora do catálogo: parâmetros livres.": "Behavior not in the catalog: free-form parameters.",
   "configurar": "configure",
   // status
-  "✓ Keymap válido.": "✓ Keymap is valid.", "💾 Salvo no .keymap.": "💾 Saved.", "💾 Layer renomeada e salva.": "💾 Layer renamed and saved.",
+  "💾 Salvo no .keymap.": "💾 Saved.", "💾 Layer renomeada e salva.": "💾 Layer renamed and saved.",
   "Não salvo: corrija os erros.": "Not saved: fix the errors.", "Não salvo: falhou.": "Not saved: it failed.",
   "↻ Recarregado do disco.": "↻ Reloaded from disk.",
   "⬇ Já está igual ao repo de build.": "⬇ Already matches the build repo.", "⬇ Adotado do repo de build.": "⬇ Adopted from the build repo.",
