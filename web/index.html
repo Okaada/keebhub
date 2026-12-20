@@ -22,35 +22,39 @@
       </div>
       <div class="toolbar">
         <div id="layers" class="layers"></div>
-        <div class="group">
-          <button id="add-layer" title="Criar uma layer vazia no fim">+ Layer</button>
-          <button id="dup-layer" title="Copiar a layer aberta para uma nova, no fim">Duplicar</button>
-          <button id="layer-left" title="Mover a layer aberta para a esquerda" aria-label="Mover a layer aberta para a esquerda"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <button id="layer-right" title="Mover a layer aberta para a direita" aria-label="Mover a layer aberta para a direita"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px"><path d="M4.5 2.5 8 6 4.5 9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <button id="del-layer" title="Apagar a layer aberta">Apagar</button>
+        <button id="add-layer" class="quiet" title="Criar uma layer vazia no fim">+ Layer</button>
+        <button id="layer-menu-btn" class="menu-btn quiet" popovertarget="layer-menu" aria-haspopup="menu" title="Ações da layer aberta" aria-label="Ações da layer aberta"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="3" cy="7" r="1.3" fill="currentColor"/><circle cx="7" cy="7" r="1.3" fill="currentColor"/><circle cx="11" cy="7" r="1.3" fill="currentColor"/></svg></button>
+        <div id="layer-menu" class="menu" popover role="menu" aria-label="Ações da layer aberta">
+          <button id="dup-layer" role="menuitem" title="Copiar a layer aberta para uma nova, no fim">Duplicar layer</button>
+          <button id="layer-left" role="menuitem" title="Mover a layer aberta para a esquerda">Mover para a esquerda</button>
+          <button id="layer-right" role="menuitem" title="Mover a layer aberta para a direita">Mover para a direita</button>
+          <hr />
+          <button id="del-layer" role="menuitem" class="danger" title="Apagar a layer aberta">Apagar layer</button>
         </div>
         <div class="spacer"></div>
-        <div class="group">
-          <button id="import" title="Abrir um arquivo .keymap do seu computador">Importar</button>
-          <button id="export" title="Baixar o .keymap com as mudanças da tela">Exportar</button>
-          <button id="image" title="Ver e baixar uma imagem com todas as layers (SVG ou PNG)">Imagem</button>
-          <button id="share" title="Copiar um link que abre este keymap para qualquer pessoa">Compartilhar</button>
-          <input id="import-file" type="file" accept=".keymap,text/plain" class="hidden" />
-        </div>
-        <div class="group">
+        <div class="group" role="group" aria-label="Painéis">
           <button id="tester" title="Modo de teste: pressione as teclas físicas">Tester</button>
-          <button id="behaviors">Behaviors</button>
           <button id="combos" title="Combos (teclas apertadas juntas) e layers condicionais">Combos</button>
+          <button id="behaviors" title="Configurar hold-taps e outros behaviors">Behaviors</button>
           <button id="assistant" title="Assistente de IA: peça mudanças no keymap (usa sua chave do OpenRouter)">Assistente</button>
-          <button id="cheatsheet" title="Todas as layers em fundo claro, para imprimir ou salvar em PDF">Cheatsheet</button>
-          <button id="reload" title="Recarregar o arquivo do disco (reflete edições do agente)">Recarregar</button>
         </div>
-        <div class="group">
-          <button id="pull-build" title="Puxar o keymap do repo de build (fonte da verdade após merge)">Puxar do build</button>
+        <button id="file-menu-btn" class="menu-btn" popovertarget="file-menu" aria-haspopup="menu">Arquivo <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div id="file-menu" class="menu" popover role="menu" aria-label="Arquivo">
+          <button id="import" role="menuitem" title="Abrir um arquivo .keymap do seu computador">Importar .keymap</button>
+          <button id="export" role="menuitem" title="Baixar o .keymap com as mudanças da tela">Exportar .keymap</button>
+          <button id="reload" role="menuitem" title="Recarregar o arquivo do disco (reflete edições do agente)">Recarregar do disco</button>
+          <button id="pull-build" role="menuitem" title="Puxar o keymap do repo de build (fonte da verdade após merge)">Puxar do build</button>
+          <hr />
+          <button id="image" role="menuitem" title="Ver e baixar uma imagem com todas as layers (SVG ou PNG)">Imagem</button>
+          <button id="cheatsheet" role="menuitem" title="Todas as layers em fundo claro, para imprimir ou salvar em PDF">Cheatsheet</button>
+          <button id="share" role="menuitem" title="Copiar um link que abre este keymap para qualquer pessoa">Compartilhar link</button>
+        </div>
+        <input id="import-file" type="file" accept=".keymap,text/plain" class="hidden" />
+        <div class="commit">
           <button id="preview" title="Ver o diff das mudanças pendentes antes de salvar">Pré-visualizar</button>
+          <button id="save" class="primary">Salvar</button>
+          <button id="sync" class="ship">Enviar pro build</button>
         </div>
-        <button id="save" class="primary">Salvar</button>
-        <button id="sync" class="ship">Enviar pro build</button>
       </div>
     </header>
 

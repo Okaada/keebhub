@@ -1345,6 +1345,26 @@ function escapeHtml(s) {
 $("#save").onclick = save;
 $("#tester").onclick = toggleTester;
 $("#combos").onclick = toggleCombos;
+// Menus da barra (popover nativo): abrem sob o botão e fecham ao escolher um item.
+for (const menu of document.querySelectorAll(".menu")) {
+  const btn = document.querySelector(`[popovertarget="${menu.id}"]`);
+  menu.addEventListener("toggle", (e) => {
+    btn.setAttribute("aria-expanded", e.newState === "open");
+    if (e.newState !== "open") return;
+    const r = btn.getBoundingClientRect();
+    menu.style.top = r.bottom + 6 + "px";
+    menu.style.left = Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + "px";
+    menu.querySelector("button:not(.hidden)")?.focus();
+  });
+  menu.addEventListener("click", (e) => { if (e.target.closest("button")) menu.hidePopover(); });
+  menu.addEventListener("keydown", (e) => {
+    if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
+    e.preventDefault();
+    const items = [...menu.querySelectorAll("button:not(.hidden)")];
+    const i = items.indexOf(document.activeElement);
+    items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+  });
+}
 $("#assistant").onclick = toggleAssistant;
 $("#reload").onclick = reload;
 $("#pull-build").onclick = pullFromBuildUI;

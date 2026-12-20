@@ -235,6 +235,11 @@ export const EXACT = {
   "Treinar o texto sugerido": "Train the suggested text",
   "Isso não parece uma chave do OpenRouter (sk-or-…).": "That does not look like an OpenRouter key (sk-or-…).",
   "Conecte uma chave primeiro.": "Connect a key first.",
+  // barra do editor: menus
+  "Arquivo": "File", "Importar .keymap": "Import .keymap", "Exportar .keymap": "Export .keymap", "Recarregar do disco": "Reload from disk",
+  "Compartilhar link": "Share link", "Painéis": "Panels", "Ações da layer aberta": "Open layer actions",
+  "Duplicar layer": "Duplicate layer", "Mover para a esquerda": "Move left", "Mover para a direita": "Move right", "Apagar layer": "Delete layer",
+  "Configurar hold-taps e outros behaviors": "Configure hold-taps and other behaviors",
   // assistente de IA do editor
   "Assistente": "Assistant", "IA": "AI",
   "Assistente de IA: peça mudanças no keymap (usa sua chave do OpenRouter)": "AI assistant: ask for keymap changes (uses your OpenRouter key)",
