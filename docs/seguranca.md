@@ -74,9 +74,18 @@ O que é enviado ao modelo: nome do teclado, bindings de cada layer, até 25 car
 contadores de acerto/erro e posição, e a lista de caracteres digitáveis. O painel mostra o JSON
 exato em "O que será enviado". Nenhum dado pessoal.
 
-Limites do repasse (`src/ai/openrouter.js`): só modelo e mensagens `system`/`user`, no máximo 4
-mensagens de 40 000 caracteres. A resposta do modelo é tratada como dado não confiável: entra na
-página apenas como texto, e o treino sugerido é filtrado para caracteres que o keymap digita.
+O **assistente do editor** usa a mesma chave e a mesma rota. Envia o keymap (layers, combos,
+config dos hold-taps, behaviors disponíveis), o pedido digitado e a conversa desta página (até 10
+pedidos anteriores; nada é guardado). Os erros do treino só vão quando o usuário marca a opção.
+"Buscar dicas na web" usa a busca do próprio OpenRouter (sufixo `:online` no modelo), que cobra à
+parte na chave do usuário; vale só para aquela mensagem.
+
+Limites do repasse (`src/ai/openrouter.js`): só modelo e conversa `system` (opcional, primeira) e
+`user`/`assistant`, terminando no usuário; no máximo 24 mensagens de 40 000 caracteres e 120 000
+no total. A resposta do modelo é tratada como dado não confiável: entra na página apenas como
+texto, o treino sugerido é filtrado para caracteres que o keymap digita, e as edições do
+assistente só passam por uma lista fechada de operações (`web/assistantEdits.js`), com bindings
+conferidos contra o catálogo e caracteres restritos, e ficam pendentes até o usuário salvar.
 
 ## Conteúdo de terceiros
 

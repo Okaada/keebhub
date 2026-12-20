@@ -235,7 +235,20 @@ export const EXACT = {
   "Treinar o texto sugerido": "Train the suggested text",
   "Isso não parece uma chave do OpenRouter (sk-or-…).": "That does not look like an OpenRouter key (sk-or-…).",
   "Conecte uma chave primeiro.": "Connect a key first.",
+  // assistente de IA do editor
+  "Assistente": "Assistant", "IA": "AI",
+  "Assistente de IA: peça mudanças no keymap (usa sua chave do OpenRouter)": "AI assistant: ask for keymap changes (uses your OpenRouter key)",
+  "Peça mudanças em linguagem natural: um combo para Esc, setas na home row, revisar seus hold-taps. A IA propõe, você revê no diff e salva.": "Ask for changes in plain words: a combo for Esc, arrows on the home row, a review of your hold-taps. The AI proposes, you review the diff and save.",
+  "Conecte sua chave do": "Connect your", "na página": "key on the", "A mesma chave vale aqui.": "page. The same key works here.",
+  "Pedido ao assistente": "Request to the assistant", "Ex.: crie um combo nas teclas J e K para Esc": "E.g. make a combo on J and K for Esc",
+  "Buscar dicas na web": "Search the web for tips", "custo extra no OpenRouter": "extra cost on OpenRouter",
+  "Usar meus erros do treino": "Use my trainer mistakes", "Enviar": "Send", "Desfazer sugestão": "Undo suggestion",
+  "Pensando…": "Thinking…", "Pesquisando e pensando…": "Searching and thinking…", "Escolha um modelo.": "Pick a model.",
+  "Sugestão desfeita.": "Suggestion undone.", "Nada a desfazer: o keymap foi salvo ou recarregado depois da sugestão.": "Nothing to undo: the keymap was saved or reloaded after the suggestion.",
+  "Aplicado (pendente, salve para gravar):": "Applied (pending, save to keep):", "Recusado:": "Rejected:",
+  "Sugestão aplicada. Revise e salve para gravar.": "Suggestion applied. Review and save to keep it.",
 };
+
 
 // Textos com valores no meio. Ordem importa: o primeiro que casar vence.
 export const PATTERNS = [

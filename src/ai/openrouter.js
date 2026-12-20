@@ -4,12 +4,17 @@
 const API = "https://openrouter.ai/api/v1";
 export const KEY_RE = /^sk-or-[A-Za-z0-9_-]{16,200}$/;
 
-// Só o que o coach usa passa adiante: evita que a rota vire um proxy genérico da conta.
+// Só o que o coach e o assistente usam passa adiante: evita que a rota vire um proxy
+// genérico da conta. Conversa = system opcional no início, depois user/assistant, fechando
+// com uma mensagem do usuário.
+const MAX_MESSAGES = 24, MAX_CHARS = 40000, MAX_TOTAL = 120000;
 export function validChat(body) {
   const { model, messages } = body || {};
-  return typeof model === "string" && /^[\w./:-]{1,100}$/.test(model) &&
-    Array.isArray(messages) && messages.length >= 1 && messages.length <= 4 &&
-    messages.every((m) => ["system", "user"].includes(m?.role) && typeof m.content === "string" && m.content.length <= 40000);
+  if (typeof model !== "string" || !/^[\w./:-]{1,100}$/.test(model)) return false;
+  if (!Array.isArray(messages) || messages.length < 1 || messages.length > MAX_MESSAGES) return false;
+  const shape = messages.every((m, i) => (m?.role === "system" ? i === 0 : ["user", "assistant"].includes(m?.role)) &&
+    typeof m.content === "string" && m.content.length <= MAX_CHARS);
+  return shape && messages.at(-1).role === "user" && messages.reduce((n, m) => n + m.content.length, 0) <= MAX_TOTAL;
 }
 
 // → { status, json }: json = { text } em caso de sucesso, { error } caso contrário.
