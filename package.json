@@ -1,11 +1,11 @@
 {
-  "name": "zmk-visual-configurator",
+  "name": "keebhub",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "KeebHub: editor visual de keymaps ZMK, ponte de build no GitHub e treino de digitação. Roda como site e como app local.",
   "bin": {
-    "zmk-config": "src/server.js"
+    "keebhub": "src/server.js"
   },
   "scripts": {
     "start": "node src/server.js",
