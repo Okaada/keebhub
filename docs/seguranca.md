@@ -105,9 +105,13 @@ conferidos contra o catálogo e caracteres restritos, e ficam pendentes até o u
 
 ## Navegador
 
-- CSP das páginas: `default-src 'none'; script-src 'self'; connect-src 'self'; form-action 'none';
-  base-uri 'none'; frame-ancestors 'none'` (`style-src` permite inline por causa do
-  posicionamento das teclas). Sem scripts de terceiros.
+- CSP das páginas: `default-src 'none'; script-src 'self' https://static.cloudflareinsights.com;
+  connect-src 'self' https://cloudflareinsights.com; form-action 'none'; base-uri 'none';
+  frame-ancestors 'none'` (`style-src` permite inline por causa do posicionamento das teclas).
+- Único script de terceiros: o do Cloudflare Web Analytics, que o Cloudflare injeta nas páginas
+  para contar visitas. Não usa cookie nem guarda nada no navegador; envia a página, a origem e
+  tempos de carga para `cloudflareinsights.com`. Keymap, rascunho, token e chave não passam por
+  ele.
 - Respostas de `/api/*`: `nosniff` e CSP de negação total.
 - Conteúdo vindo de `.keymap` ou da API do GitHub passa por escape antes de ir para o HTML.
 
