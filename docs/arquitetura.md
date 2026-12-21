@@ -64,6 +64,7 @@ a ordem das fontes e guarda o resultado no `localStorage`.
 | `index.html` + `app.js` | editor |
 | `trainer.html` + `trainer.js` | treino |
 | `ai.js` | painel do coach com IA |
+| `aiSettings.js` | diálogo "IA" do cabeçalho: chave do OpenRouter, modelo e raciocínio, compartilhados pelo coach e pelo Assistente; baixado só ao abrir |
 | `legend.js` | rótulo e cor de cada tecla; HTML do teclado fluido (home e treino) |
 | `charmap.js` | caractere → tecla do keymap (layer, posição, Shift), por layout do sistema (US, ABNT2); mapa de erros por tecla |
 | `words.js` | textos de treino |

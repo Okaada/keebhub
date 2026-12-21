@@ -1,7 +1,7 @@
 // Assistente de keymap com IA (opcional), no painel lateral do editor. Usa a mesma chave
 // do coach (BYOK via /api/ai). O modelo propõe edições estruturadas; quem valida e aplica
 // é o editor (assistantEdits.js), como mudanças pendentes que o usuário revisa e salva.
-import { call, modelPicker } from "./ai.js";
+import { call, aiStatus, aiPrefs, aiSummary, onAiChange, openAiSettings } from "./aiSettings.js";
 import { parseReply, keymapContext, trainingErrors } from "./assistantEdits.js";
 
 const en = document.documentElement.lang === "en";
@@ -32,32 +32,20 @@ export function initAssistant(app) {
     <h2>Assistente <span class="soon">IA</span></h2>
     <div class="assist-off hidden">
       <p class="pos">Peça mudanças em linguagem natural: um combo para Esc, setas na home row, revisar seus hold-taps. A IA propõe, você revê no diff e salva.</p>
-      <p class="assist-oauth hidden"><a class="btn-primary" href="/api/ai/login?to=editor">Conectar com OpenRouter</a></p>
-      <p class="pos assist-oauth hidden">Um clique. O OpenRouter cria uma chave só para o KeebHub, com teto de gasto e validade que você confirma. Depois você volta para cá.</p>
-      <p class="pos assist-connect">Conecte sua chave do <a href="https://openrouter.ai" rel="noopener">OpenRouter</a> na página <a href="/trainer#coach">Treino</a>. A mesma chave vale aqui.</p>
-      <p class="pos assist-local hidden">Modo local: defina a variável de ambiente <code>OPENROUTER_API_KEY</code> e reinicie o servidor.</p>
+      <button type="button" class="primary assist-setup">Configurar IA</button>
     </div>
     <div class="assist-on hidden">
-      <input class="assist-model" list="assist-models" aria-label="Modelo" placeholder="Buscar modelo…" autocomplete="off" spellcheck="false" />
-      <datalist id="assist-models"></datalist>
-      <p class="pos assist-model-info"></p>
       <div class="assist-log" aria-live="polite"></div>
       <form class="assist-form">
         <textarea rows="3" aria-label="Pedido ao assistente" placeholder="Ex.: crie um combo nas teclas J e K para Esc" required></textarea>
         <label class="check"><input type="checkbox" class="assist-web" /> Buscar dicas na web <span class="hint-desc">custo extra no OpenRouter</span></label>
         <label class="check"><input type="checkbox" class="assist-train" /> Usar meus erros do treino</label>
-        <label class="check">Raciocínio
-          <select class="assist-effort" title="Quanto o modelo pensa antes de responder. Mais raciocínio gasta mais da sua chave.">
-            <option value="low">Baixo · gasta menos</option>
-            <option value="medium">Médio</option>
-            <option value="high">Alto · gasta mais</option>
-          </select>
-        </label>
         <div class="assist-actions">
           <button class="primary assist-send">Enviar</button>
           <button type="button" class="assist-undo" disabled>Desfazer sugestão</button>
         </div>
       </form>
+      <p class="assist-prefs"></p>
       <details class="assist-sent"><summary>O que será enviado</summary><pre class="diff"></pre></details>
     </div>`;
   const q = (s) => panel.querySelector(s);
@@ -66,11 +54,11 @@ export function initAssistant(app) {
 
   const stats = () => { try { return JSON.parse(localStorage.getItem("ks.train.stats") || "{}"); } catch { return {}; } };
   const errors = () => (q(".assist-train").checked ? trainingErrors(stats()) : null);
-  const model = () => q(".assist-model").value + (q(".assist-web").checked ? ":online" : "");
+  let prefs = { model: "", effort: "low" }; // do diálogo "IA"; lido ao abrir o painel e a cada mudança
 
   function request(text) {
     const user = JSON.stringify({ keymap: keymapContext(app.data(), errors()), pedido: text });
-    return { model: model(), effort: q(".assist-effort").value, messages: [{ role: "system", content: SYSTEM }, ...history.slice(-2 * MAX_TURNS), { role: "user", content: user }] };
+    return { model: prefs.model + (q(".assist-web").checked ? ":online" : ""), effort: prefs.effort, messages: [{ role: "system", content: SYSTEM }, ...history.slice(-2 * MAX_TURNS), { role: "user", content: user }] };
   }
 
   function say(cls, text) {
@@ -89,9 +77,7 @@ export function initAssistant(app) {
   }
 
   q(".assist-train").disabled = !trainingErrors(stats()).length;
-  q(".assist-effort").value = localStorage.getItem("ks.ai.effort") || "low";
-  if (!q(".assist-effort").value) q(".assist-effort").value = "low"; // valor guardado desconhecido
-  q(".assist-effort").onchange = () => localStorage.setItem("ks.ai.effort", q(".assist-effort").value);
+  q(".assist-setup").onclick = openAiSettings;
   q(".assist-sent").ontoggle = () => {
     if (q(".assist-sent").open) q(".assist-sent pre").textContent = JSON.stringify(request(q("textarea").value.trim() || "…"), null, 1);
   };
@@ -112,7 +98,7 @@ export function initAssistant(app) {
   // typed: veio da caixa de texto (limpa ao dar certo); a continuação de fase não mexe nela.
   async function send(text, typed) {
     if (!text || busy) return;
-    if (!q(".assist-model").value) return void say("err", "Escolha um modelo.");
+    if (!prefs.model) return void say("err", "Escolha um modelo.");
     const body = request(text);
     busy = true;
     q(".assist-send").disabled = true;
@@ -150,15 +136,16 @@ export function initAssistant(app) {
     // Chamado ao abrir o painel: status da chave e lista de modelos só quando preciso.
     async open() {
       if (this.ready) return;
-      const { json: status } = await call("status");
-      q(".assist-off").classList.toggle("hidden", !!status.connected);
-      q(".assist-on").classList.toggle("hidden", !status.connected);
-      // Conectar aqui mesmo só para quem já entrou com o GitHub; senão, o caminho é a página Treino.
-      for (const el of panel.querySelectorAll(".assist-oauth")) el.classList.toggle("hidden", !status.signedIn || !!status.local);
-      q(".assist-connect").classList.toggle("hidden", !!status.local || !!status.signedIn);
-      q(".assist-local").classList.toggle("hidden", !status.local);
-      if (status.connected) await modelPicker(q(".assist-model"), q("#assist-models"), q(".assist-model-info"));
-      this.ready = !!status.connected;
+      this.ready = true;
+      const show = async () => {
+        const { connected } = await aiStatus();
+        q(".assist-off").classList.toggle("hidden", !!connected);
+        q(".assist-on").classList.toggle("hidden", !connected);
+        if (connected) prefs = await aiPrefs();
+      };
+      onAiChange(show);
+      await show();
+      aiSummary(q(".assist-prefs"));
     },
   };
 }

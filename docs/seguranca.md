@@ -84,7 +84,9 @@ parte na chave do usuário; vale só para aquela mensagem.
 
 Limites do repasse (`src/ai/openrouter.js`): só modelo e conversa `system` (opcional, primeira) e
 `user`/`assistant`, terminando no usuário; no máximo 24 mensagens de 40 000 caracteres e 120 000
-no total. A resposta do modelo é tratada como dado não confiável: entra na página apenas como
+no total. O nível de raciocínio (`effort`) aceita só `low`, `medium` ou `high`; qualquer
+outro valor vira `low`. Ele fixa o teto de tokens do pedido (8 000, 16 000 ou 32 000), que é o
+gasto máximo de saída por pedido na chave do usuário. A resposta do modelo é tratada como dado não confiável: entra na página apenas como
 texto, o treino sugerido é filtrado para caracteres que o keymap digita, e as edições do
 assistente só passam por uma lista fechada de operações (`web/assistantEdits.js`), com bindings
 conferidos contra o catálogo e caracteres restritos, e ficam pendentes até o usuário salvar.

@@ -257,9 +257,22 @@ export const EXACT = {
   "Assistente de IA: peça mudanças no keymap (usa sua chave do OpenRouter)": "AI assistant: ask for keymap changes (uses your OpenRouter key)",
   "Peça mudanças em linguagem natural: um combo para Esc, setas na home row, revisar seus hold-taps. A IA propõe, você revê no diff e salva.": "Ask for changes in plain words: a combo for Esc, arrows on the home row, a review of your hold-taps. The AI proposes, you review the diff and save.",
   "Conecte sua chave do": "Connect your", "na página": "key on the", "A mesma chave vale aqui.": "page. The same key works here.", "Conectar com OpenRouter": "Connect with OpenRouter",
+  "Configurar IA": "Set up AI", "Modo local: a chave vem da variável de ambiente": "Local mode: the key comes from the environment variable", "e não sai da sua máquina.": "and never leaves your machine.", "Chave, modelo e raciocínio da IA": "AI key, model and reasoning", "conectada": "connected", "sem chave": "no key",
+  "Vale para o coach do Treino e para o Assistente do Editor. Você usa a sua própria conta do": "Used by the Trainer's coach and the Editor's Assistant. You use your own",
+  "; o KeebHub não cobra nada.": "account; KeebHub charges nothing.",
+  "Guardada cifrada na sua conta do GitHub. Só é aberta para enviar um pedido seu.": "Stored encrypted under your GitHub account. Only opened to send a request of yours.",
+  "Para conectar,": "To connect,", "Ou cole uma chave": "Or paste a key",
+  "Rodar na sua máquina, sem entregar a chave": "Run it on your machine, without handing over the key",
+  "A IA é opcional. Editor, treino e mapa de erros funcionam sem ela e sem chave nenhuma. O KeebHub não vende créditos nem ganha comissão: você paga só o OpenRouter, pelo que usar.": "The AI is optional. The editor, trainer and error map work without it and without any key. KeebHub sells no credits and earns no commission: you pay only OpenRouter, for what you use.",
+  "A chave é separada. Em \"Conectar com OpenRouter\" ele cria uma chave só para o KeebHub; não é a sua senha nem a sua chave principal. Sugerimos teto de US$ 5 e validade de 30 dias, e você pode baixar os dois na tela de autorização. Se for colar uma chave, crie uma só para o KeebHub, com teto baixo.": "The key is separate. With \"Connect with OpenRouter\" it creates a key just for KeebHub; it is not your password or your main key. We suggest a US$ 5 cap and 30-day expiry, and you can lower both on the authorisation screen. If you paste a key, create one just for KeebHub, with a low cap.",
+  "Ela só é aberta quando você envia um pedido ao coach ou ao Assistente. O servidor pede ao KMS para abrir, chama o OpenRouter e descarta. A chave não volta para o navegador, não vai para cookie e não é escrita em log.": "It is only opened when you send a request to the coach or the Assistant. The server asks KMS to open it, calls OpenRouter and discards it. The key never returns to the browser, is not put in a cookie and is not written to any log.",
+  "O que você ainda precisa confiar: para fazer a chamada, o servidor do KeebHub consegue abrir a chave, então quem opera o site poderia, em tese, usá-la. O prejuízo possível é o teto que você definiu, cada abertura fica no registro de auditoria da AWS e o código é aberto. Se preferir não confiar, rode na sua máquina.": "What you still have to trust: to make the call, the KeebHub server can open the key, so whoever runs the site could, in theory, use it. The possible loss is the cap you set, every opening is in the AWS audit log and the code is open. If you prefer not to trust it, run it on your machine.",
+  "Só vai para o modelo o que aparece em \"O que será enviado\", no coach e no Assistente.": "Only what appears under \"What will be sent\", in the coach and the Assistant, goes to the model.",
+  "Quanto o modelo pensa antes de responder. Raciocínio é cobrado como resposta: mais raciocínio gasta mais da sua chave e demora mais.": "How much the model thinks before answering. Reasoning is billed as output: more reasoning spends more of your key and takes longer.",
+  "baixo": "low", "médio": "medium", "alto": "high",
   "Raciocínio": "Reasoning", "Baixo · gasta menos": "Low · costs less", "Médio": "Medium", "Alto · gasta mais": "High · costs more",
-  "Quanto o modelo pensa antes de responder. Mais raciocínio gasta mais da sua chave.": "How much the model thinks before answering. More reasoning spends more of your key.",
-  "Um clique. O OpenRouter cria uma chave só para o KeebHub, com teto de gasto e validade que você confirma. Depois você volta para cá.": "One click. OpenRouter creates a key just for KeebHub, with a spending cap and expiry you confirm. Then you come back here.",
+  
+  
   "Pedido ao assistente": "Request to the assistant", "Ex.: crie um combo nas teclas J e K para Esc": "E.g. make a combo on J and K for Esc",
   "Buscar dicas na web": "Search the web for tips", "custo extra no OpenRouter": "extra cost on OpenRouter",
   "Usar meus erros do treino": "Use my trainer mistakes", "Enviar": "Send", "Desfazer sugestão": "Undo suggestion",
@@ -272,6 +285,7 @@ export const EXACT = {
 
 // Textos com valores no meio. Ordem importa: o primeiro que casar vence.
 export const PATTERNS = [
+  [/^(.+) · raciocínio (baixo|médio|alto)$/, "$1 · $2 reasoning"],
   [/^· posição (\d+)$/, "· position $1"],
   [/^Perfil ativo: (.+)$/, "Active profile: $1"],
   [/^Perfil criado: (.+)$/, "Profile created: $1"],

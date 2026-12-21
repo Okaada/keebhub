@@ -9,6 +9,10 @@ if (want && (want === "en") !== en) location.replace((want === "en" ? "/en" : ""
 const lang = document.querySelector("#lang");
 if (lang) lang.onclick = () => localStorage.setItem("ks.lang", en ? "pt" : "en");
 
+// Configuração da IA: o módulo só é baixado quando alguém abre o diálogo.
+const ai = document.querySelector("#ai-open");
+if (ai) ai.onclick = async () => (await import("./aiSettings.js")).openAiSettings();
+
 const auth = document.querySelector("#auth");
 const res = await fetch("/api/gh/user").catch(() => null);
 if (!res || res.status === 404) {
