@@ -127,3 +127,31 @@ export function heatLevel(cell) {
   const rate = cell.m / n;
   return rate === 0 ? 0 : rate <= 0.05 ? 1 : rate <= 0.1 ? 2 : rate <= 0.2 ? 3 : 4;
 }
+
+// Dedo de cada tecla, pela geometria: [pos] → 0..9, da esquerda para a direita
+// (0 mindinho esq. … 3 indicador esq., 4 e 5 polegares, 6 indicador dir. … 9 mindinho dir.).
+// A coluna mais alta da linha de cima é a do dedo médio (column stagger); sem stagger, a
+// 3ª a partir do centro. Daí para fora: anelar e mindinho; para dentro: indicador.
+// Polegar = última linha, menos a tecla que continua uma coluna num teclado de até 4 linhas.
+// shortcut: vale para split ortho/column-stagger. Em row-stagger, ou sem layout físico
+// (grade derivada do keymap), sai aproximado; trocar por dedo declarado no layout se pedirem.
+export function fingerMap(layout) {
+  const { keys, rows, unit = 56 } = layout;
+  const xs = keys.map((k) => k.x);
+  const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const lastRow = rows.length > 1 ? rows[rows.length - 1][0] : keys.length;
+  const sides = [false, true].map((right) => {
+    const cols = keys.slice(...rows[0]).filter((k) => (k.x >= mid) === right).sort((a, b) => Math.abs(a.x - mid) - Math.abs(b.x - mid));
+    const top = Math.min(...cols.map((k) => k.y));
+    const middle = cols.map((_, i) => i).filter((i) => cols[i].y - top < 1).sort((a, b) => Math.abs(a - 2) - Math.abs(b - 2))[0];
+    return { cols, middle };
+  });
+  return keys.map((k, pos) => {
+    const right = k.x >= mid, { cols, middle } = sides[+right];
+    const col = cols.reduce((best, c, i) => (Math.abs(c.x - k.x) < Math.abs(cols[best].x - k.x) ? i : best), 0);
+    const inColumn = cols.length && Math.abs(cols[col].x - k.x) <= unit / 8;
+    const thumb = pos >= lastRow && !(rows.length <= 4 && inColumn);
+    const f = thumb ? 4 : col < middle ? 3 : col === middle ? 2 : col === middle + 1 ? 1 : 0;
+    return right ? 9 - f : f;
+  });
+}

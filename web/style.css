@@ -390,7 +390,12 @@ kbd { display: inline-block; min-width: 1.7em; padding: 1px 7px; border-radius: 
 .showcase .key.heat-none { opacity: .38; }
 .heat-scale { display: inline-flex; gap: 2px; vertical-align: middle; }
 .heat-scale i { width: 14px; height: 10px; border-radius: 3px; background: var(--heat); }
-#tr-heat.active { background: var(--alpha); color: var(--ink); border-color: var(--alpha); }
+/* dedos: uma cor por dedo, igual nas duas mãos (mindinho, anelar, médio, indicador, polegar) */
+.fg-0 { --fg: var(--k-fn); } .fg-1 { --fg: var(--k-mod); } .fg-2 { --fg: var(--k-layer); } .fg-3 { --fg: var(--k-hold); } .fg-4 { --fg: var(--alpha); }
+.showcase .key[class*="fg-"], .chip[class*="fg-"] { --kc: var(--fg); }
+.tr-hint b[class*="fg-"] { color: var(--fg); }
+.tr-hint .chip { margin-top: 4px; } .tr-hint .chip i { font-style: normal; font-weight: 700; }
+#tr-heat.active, #tr-fingers.active { background: var(--alpha); color: var(--ink); border-color: var(--alpha); }
 .showcase .key.target { box-shadow: 0 0 0 .3cqw var(--panel-2), 0 0 0 .65cqw var(--alpha), 0 .36cqw 0 color-mix(in srgb, var(--kc) 62%, #000); z-index: 1; }
 .showcase .key.via { box-shadow: 0 0 0 .3cqw var(--panel-2), 0 0 0 .65cqw var(--k-layer); }
 .showcase .key.shift { box-shadow: 0 0 0 .3cqw var(--panel-2), 0 0 0 .65cqw var(--k-mod); }
