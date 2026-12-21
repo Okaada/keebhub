@@ -42,7 +42,7 @@ function isDirty() {
   if (state.base.data !== state.data) state.base = { data: state.data, json: JSON.stringify(pending()) };
   return state.base.json !== JSON.stringify(pending());
 }
-// Renomear, mover/apagar layer e salvar behaviors gravam tudo o que está pendente: diga isso.
+// Mover/apagar layer e salvar behaviors gravam tudo o que está pendente: avise antes e diga depois.
 const ALSO_SAVED = "💾 Salvo, junto com as outras mudanças pendentes da tela.";
 
 async function load() {
@@ -169,6 +169,8 @@ function moveLayer(dir) {
   const order = state.data.layers.map((_, k) => k);
   if (j < 0 || j >= order.length) return;
   [order[i], order[j]] = [order[j], order[i]];
+  const en = document.documentElement.lang === "en";
+  if (isDirty() && !confirm(en ? "Moving a layer saves right away, along with the other pending changes on screen. Continue?" : "Mover a layer grava na hora, junto com as outras mudanças pendentes da tela. Continuar?")) return;
   reorder(order, j, "💾 Layer movida e salva. As teclas de layer foram renumeradas.");
 }
 
@@ -177,7 +179,8 @@ function deleteLayer() {
   if (layers.length < 2) return flash("O keymap precisa de pelo menos uma layer.", true);
   const name = layers[state.active].displayName || layers[state.active].name;
   const en = document.documentElement.lang === "en";
-  if (!confirm(en ? `Delete layer "${name}"? This is saved right away.` : `Apagar a layer "${name}"? Isso é salvo na hora.`)) return;
+  const also = isDirty() ? (en ? ", along with the other pending changes on screen" : ", junto com as outras mudanças pendentes da tela") : "";
+  if (!confirm(en ? `Delete layer "${name}"? This is saved right away${also}.` : `Apagar a layer "${name}"? Isso é salvo na hora${also}.`)) return;
   reorder(layers.map((_, k) => k).filter((k) => k !== state.active), Math.max(0, state.active - 1), "💾 Layer apagada e salva.");
 }
 
@@ -279,7 +282,8 @@ function selectLayer(i) {
   renderPalette();
 }
 
-// Renomear layer por duplo-clique na aba (D6): vira campo editável; Enter salva.
+// Renomear layer por duplo-clique na aba (D6): vira campo editável; Enter confirma.
+// Fica pendente como qualquer edição: grava no Salvar.
 function startRename(i, el, btn) {
   const layer = state.data.layers[i];
   const input = document.createElement("input");
@@ -289,39 +293,21 @@ function startRename(i, el, btn) {
   input.focus();
   input.select();
   let done = false;
-  const commit = async (save) => {
+  const commit = (save) => {
     if (done) return;
     done = true;
     const name = input.value.trim();
     if (save && name && name !== (layer.displayName || layer.name)) {
-      const also = isDirty();
       layer.displayName = name;
-      await persistRename(also);
-    } else {
-      render();
+      flash("Layer renomeada. Salve para gravar.");
     }
+    render();
   };
   input.onkeydown = (e) => {
     if (e.key === "Enter") commit(true);
     else if (e.key === "Escape") commit(false);
   };
   input.onblur = () => commit(true);
-}
-
-async function persistRename(also) {
-  const { ok, json } = await api("/api/keymap", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(pending()),
-  });
-  if (ok) {
-    state.data = json;
-    render();
-    flash(also ? ALSO_SAVED : "💾 Layer renomeada e salva.");
-  } else {
-    render();
-    flash("Não salvo: " + (json.validation ? "corrija os erros." : "falhou."), true);
-  }
 }
 
 // Geometria de uma tecla (posicionamento por layout) — compartilhada pelo board do
@@ -1148,6 +1134,7 @@ function propField(prop, value, attrs) {
 function openBehaviors() {
   const body = $("#behaviors-body");
   $("#behaviors-result").textContent = "";
+  $("#behaviors-save").textContent = isDirty() ? "Salvar behaviors e mudanças pendentes" : "Salvar behaviors";
   state.newForm = null;
 
   const typeOpts = (state.data.behaviorTypeOptions || []).map((t) => `<option value="${t.compatible}">${escapeHtml(t.label)}</option>`).join("");
@@ -1425,6 +1412,8 @@ for (const menu of document.querySelectorAll(".menu")) {
   });
 }
 $("#assistant").onclick = toggleAssistant;
+// Sair com mudança não salva pede confirmação do navegador.
+window.addEventListener("beforeunload", (e) => { if (state.data && isDirty()) e.preventDefault(); });
 $("#reload").onclick = reload;
 $("#pull-build").onclick = pullFromBuildUI;
 $("#pull-visual-btn").onclick = () => setPullView("visual");
