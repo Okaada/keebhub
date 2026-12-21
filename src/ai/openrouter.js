@@ -28,7 +28,10 @@ export async function chat(key, body) {
   const data = await res.json().catch(() => ({}));
   const text = data.choices?.[0]?.message?.content;
   if (!res.ok || typeof text !== "string") {
-    return { status: res.ok ? 502 : res.status, json: { error: data.error?.message || `OpenRouter respondeu ${res.status}` } };
+    // Nunca 502/504: o Cloudflare troca essas respostas pela página de erro dele e o motivo
+    // não chega ao navegador.
+    const status = res.ok || res.status === 502 || res.status === 504 ? 500 : res.status;
+    return { status, json: { error: data.error?.message || `OpenRouter respondeu ${res.status}` } };
   }
   return { status: 200, json: { text } };
 }
