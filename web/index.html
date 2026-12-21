@@ -66,6 +66,7 @@
         </div>
         <input id="import-file" type="file" accept=".keymap,text/plain" class="hidden" />
         <div class="commit">
+          <span id="pending" class="pending hidden" role="status">Mudanças não salvas</span>
           <button id="preview" title="Ver o diff das mudanças pendentes antes de salvar">Pré-visualizar</button>
           <button id="save" class="primary">Salvar</button>
           <button id="sync" class="ship">Enviar pro build</button>
@@ -233,7 +234,8 @@
           <div id="preview-board" class="board pv-board"></div>
           <p class="pv-legend"><span class="sw diff-added"></span> adicionada
             <span class="sw diff-modified"></span> alterada
-            <span class="sw diff-removed"></span> removida</p>
+            <span class="sw diff-removed"></span> removida
+            <span class="sw diff-combo"></span> tecla de combo</p>
           <div id="preview-footer"></div>
         </div>
         <pre id="preview-diff" class="diff hidden"></pre>

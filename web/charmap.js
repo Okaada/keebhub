@@ -24,12 +24,18 @@ const UNSHIFT = Object.fromEntries(Object.entries(SHIFTED).map(([s, b]) => [b, s
 // Layout escolhido pelo usuário (vale para o editor e o treino, neste navegador).
 export const savedLocale = () => (LOCALES[globalThis.localStorage?.getItem("ks.locale")] ? localStorage.getItem("ks.locale") : "us");
 
+// `accents`: marca Unicode do acento (forma NFD da letra) → tecla morta que o produz.
+const ACUTE = "\u0301", GRAVE = "\u0300", TILDE = "\u0303", CIRC = "\u0302", TREMA = "\u0308", CEDILLA = "\u0327";
 export const LOCALES = {
-  us: { label: "US", keys: {}, dead: "" },
+  us: { label: "US", keys: {}, dead: "", accents: {} },
+  // Teclas do US, mas ' ` ~ ^ " são mortas. shortcut: ' + c = ç como no Windows e no macOS;
+  // no Linux sai ć, criar um layout próprio se pedirem.
+  usintl: { label: "US Internacional", keys: {}, dead: "'`~^\"", accents: { [ACUTE]: "'", [GRAVE]: "`", [TILDE]: "~", [CIRC]: "^", [TREMA]: '"', [CEDILLA]: "'" } },
   abnt2: {
     label: "ABNT2",
     keys: { "6": "6¨", "`": "'\"", "[": "´`", "]": "[{", "\\": "]}", ";": "çÇ", "'": "~^", "/": ";:", INT1: "/?", NUBS: "\\|" },
     dead: "´`~^¨", // teclas mortas: sozinhas não digitam nada
+    accents: { [ACUTE]: "´", [GRAVE]: "`", [TILDE]: "~", [CIRC]: "^", [TREMA]: "¨" },
   },
 };
 const usToken = (c) => (/[0-9]/.test(c) ? "N" + c : SHIFTED[c] ? `LS(${usToken(SHIFTED[c])})` : Object.keys(NAMED).find((t) => NAMED[t] === c && !/KP_/.test(t)));
@@ -71,26 +77,47 @@ function tapToken(b, catalog) {
 }
 
 // Map caractere → { layer, pos }. Em empate vence a layer mais baixa. Teclas mortas do
-// layout ficam de fora: o treino espera um caractere por tecla.
+// layout ficam de fora do mapa (sozinhas não digitam nada) e vão para `map.deadKeys`.
 export function buildCharMap(layers, catalog, locale = "us") {
   const map = new Map();
   const loc = LOCALES[locale] || LOCALES.us;
+  map.locale = loc;
+  map.deadKeys = new Map(); // com as mortas: onde fica a tecla de cada acento
   layers.forEach((l, layer) => l.bindings.forEach((b, pos) => {
     const c = keycodeChar(tapToken(b, catalog), locale);
-    if (c != null && !loc.dead.includes(c) && !map.has(c)) map.set(c, { layer, pos });
+    if (c == null) return;
+    if (!map.deadKeys.has(c)) map.deadKeys.set(c, { layer, pos });
+    if (!loc.dead.includes(c) && !map.has(c)) map.set(c, { layer, pos });
   }));
   // Caractere com Shift → o sem Shift da mesma tecla, neste layout.
-  map.shifted = Object.fromEntries(Object.entries(SHIFTED).map(([s, base]) => [keycodeChar(usToken(s), locale), keycodeChar(usToken(base), locale)]));
-  for (const k of Object.values(loc.keys)) map.shifted[[...k][1]] = [...k][0];
+  map.deadShifted = Object.fromEntries(Object.entries(SHIFTED).map(([s, base]) => [keycodeChar(usToken(s), locale), keycodeChar(usToken(base), locale)]));
+  for (const k of Object.values(loc.keys)) map.deadShifted[[...k][1]] = [...k][0];
+  map.shifted = { ...map.deadShifted };
   for (const d of loc.dead) delete map.shifted[d];
   return map;
 }
 
-// Como digitar `ch`: { layer, pos, shift } ou null se o keymap não alcança.
+// Tecla (e Shift) de um caractere em `keys`, ou null.
+function keyOf(keys, shifted, ch) {
+  if (keys.has(ch)) return { ...keys.get(ch), shift: false };
+  const base = ch !== ch.toLowerCase() ? ch.toLowerCase() : shifted[ch];
+  return base != null && keys.has(base) ? { ...keys.get(base), shift: true } : null;
+}
+
+// Como digitar `ch`: { layer, pos, shift } ou null se o keymap não alcança. Letra acentuada
+// (ou o próprio acento) num layout com teclas mortas sai em duas teclas: vem também
+// `dead` (a tecla morta, apertada antes, e o caractere `ch` dela) e `base` (o que a segunda
+// tecla digita sozinha: a letra, ou espaço para o acento solto).
 export function locate(map, ch) {
-  if (map.has(ch)) return { ...map.get(ch), shift: false };
-  const base = ch !== ch.toLowerCase() ? ch.toLowerCase() : (map.shifted || SHIFTED)[ch];
-  return base != null && map.has(base) ? { ...map.get(base), shift: true } : null;
+  const direct = keyOf(map, map.shifted || SHIFTED, ch);
+  const loc = map.locale;
+  if (direct || !loc?.dead) return direct;
+  const [letter, mark, more] = ch.normalize("NFD");
+  const accent = more ? null : mark ? loc.accents[mark] : loc.dead.includes(ch) ? ch : null;
+  if (!accent) return null;
+  const base = mark ? letter : " ";
+  const second = keyOf(map, map.shifted, base), dead = keyOf(map.deadKeys, map.deadShifted, accent);
+  return second && dead ? { ...second, base, dead: { ...dead, ch: accent } } : null;
 }
 
 // Posição, na layer base, da tecla que dá acesso à layer `target` (null se não achar).

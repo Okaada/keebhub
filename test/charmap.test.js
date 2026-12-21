@@ -43,11 +43,24 @@ test("ABNT2: o mesmo keycode digita outro caractere; teclas mortas ficam fora do
   assert.deepEqual(locate(map, "Ç"), { layer: 0, pos: 0, shift: true });
   assert.deepEqual(locate(map, ":"), { layer: 0, pos: 1, shift: true });
   assert.deepEqual(locate(map, "?"), { layer: 0, pos: 5, shift: true });
+  // acento: tecla morta e depois a letra; o acento solto é a morta e depois espaço (aqui não há espaço)
+  assert.deepEqual(locate(map, "ã"), { layer: 0, pos: 4, shift: false, base: "a", dead: { layer: 0, pos: 2, shift: false, ch: "~" } });
+  assert.deepEqual(locate(map, "Â"), { layer: 0, pos: 4, shift: true, base: "a".toUpperCase(), dead: { layer: 0, pos: 2, shift: true, ch: "^" } });
+  assert.deepEqual(locate(map, "ä").dead, { layer: 0, pos: 3, shift: true, ch: "¨" });
+  assert.equal(locate(map, "á"), null, "sem a tecla do agudo no keymap");
   for (const dead of ["~", "^", "¨"]) assert.equal(locate(map, dead), null, dead);
+  // US Internacional: ' é morta; ç sai de ' + c e a aspa de ' + espaço
+  const intl = buildCharMap([{ bindings: ["SQT", "C", "SPACE", "A"].map((p) => ({ ref: "kp", params: [p] })) }], catalog, "usintl");
+  assert.deepEqual([...intl.keys()], ["c", " ", "a"]);
+  assert.deepEqual(locate(intl, "ç"), { layer: 0, pos: 1, shift: false, base: "c", dead: { layer: 0, pos: 0, shift: false, ch: "'" } });
+  assert.deepEqual(locate(intl, '"'), { layer: 0, pos: 2, shift: false, base: " ", dead: { layer: 0, pos: 0, shift: true, ch: '"' } });
+  assert.deepEqual(locate(intl, "á").dead.pos, 0);
+  assert.equal(locate(intl, "ã"), null, "sem a tecla do til");
   // layout US segue como antes
   const us = buildCharMap(layers, catalog);
   assert.deepEqual(locate(us, ":"), { layer: 0, pos: 0, shift: true });
   assert.deepEqual(locate(us, '"'), { layer: 0, pos: 2, shift: true });
+  assert.equal(locate(us, "ã"), null);
 });
 
 test("mapa de erros: soma por tecla física e faixas pela taxa de erro", () => {
