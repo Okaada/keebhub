@@ -28,6 +28,7 @@
         <h1><span class="brand-mark" aria-hidden="true"></span>KeebHub</h1>
         <nav class="nav"><a href="/">Início</a><a href="/editor">Editor</a><a href="/trainer" class="active" aria-current="page">Treino</a><a href="/docs">Docs</a></nav>
         <span class="spacer"></span>
+        <button id="ai-open" class="quiet" title="Chave, modelo e raciocínio da IA">IA</button>
         <a id="lang" class="lang" href="/en/trainer" title="Switch to English">EN</a>
         <a id="auth" class="hidden" href="/api/auth/login">Entrar com GitHub</a>
       </div>
@@ -68,58 +69,13 @@
         <div id="coach-off">
           <p>Um modelo de IA analisa seus erros, monta um treino sob medida e sugere mudanças no keymap.
             Você usa a sua própria conta do <a href="https://openrouter.ai" rel="noopener">OpenRouter</a>; o KeebHub não cobra nada. É totalmente opcional: o resto do site funciona sem ele.</p>
-          <p id="coach-gone" class="note hidden">Chave apagada do KeebHub. Ela continua válida no OpenRouter até expirar: para cancelá-la de vez, apague-a em <a href="https://openrouter.ai/settings/keys" rel="noopener">openrouter.ai/settings/keys</a>.</p>
-          <div id="coach-web">
-            <p id="coach-signin" class="note hidden">Para conectar pelas opções 1 ou 2, <a href="/api/auth/login">entre com o GitHub</a>: a chave fica guardada, cifrada, na sua conta.</p>
-            <p class="ways-lead">Basta um dos três jeitos abaixo; escolha o que preferir.</p>
-            <div class="ways">
-              <article>
-                <h3>Opção 1 · Conectar com OpenRouter</h3>
-                <p>Um clique. O OpenRouter cria uma chave só para o KeebHub, com teto de gasto e validade que você confirma.</p>
-                <a id="coach-oauth" class="btn-primary" href="/api/ai/login">Conectar</a>
-              </article>
-              <article>
-                <h3>Opção 2 · Colar uma chave</h3>
-                <p>Já tem uma chave <code>sk-or-…</code>? Cole aqui. Seu gerenciador de senhas pode guardá-la.</p>
-                <form id="coach-key" class="row">
-                  <input type="text" name="username" autocomplete="username" value="openrouter" hidden />
-                  <input id="coach-key-input" type="password" name="password" autocomplete="current-password" aria-label="Chave do OpenRouter" placeholder="sk-or-…" required />
-                  <button>Usar chave</button>
-                </form>
-                <p id="coach-key-msg" class="pos"></p>
-              </article>
-              <article>
-                <h3>Opção 3 · Rodar na sua máquina</h3>
-                <p>A chave não passa pelo KeebHub nem exige login: fica numa variável de ambiente no seu computador.</p>
-                <pre class="diff">git clone https://github.com/Okaada/keebhub
-cd keebhub
-OPENROUTER_API_KEY=sk-or-… npm start</pre>
-                <p class="pos">Depois abra <code>http://127.0.0.1:5173/trainer</code>.</p>
-              </article>
-            </div>
-            <details>
-              <summary>Como sua chave é tratada</summary>
-              <ul>
-                <li>O coach é opcional. Editor, treino e mapa de erros funcionam sem IA e sem chave nenhuma. O KeebHub não vende créditos nem ganha comissão: você paga só o OpenRouter, pelo que usar.</li>
-                <li>A chave é separada. No caminho 1 o OpenRouter cria uma chave só para o KeebHub; não é a sua senha nem a sua chave principal. Sugerimos teto de US$ 5 e validade de 30 dias, e você pode baixar os dois na tela de autorização. No caminho 2, crie uma chave só para o KeebHub, com teto baixo.</li>
-                <li>Ela é guardada cifrada. O servidor manda a chave para o AWS KMS cifrar e grava só o resultado, ligado à sua conta do GitHub. A chave que abre esse cofre fica dentro do KMS e não pode ser copiada de lá: um vazamento do banco de dados não revela a sua chave.</li>
-                <li>Ela só é aberta quando você clica em “Analisar meus erros”. O servidor pede ao KMS para abrir, chama o OpenRouter e descarta. A chave não volta para o navegador, não vai para cookie e não é escrita em log.</li>
-                <li>O que você ainda precisa confiar: para fazer a chamada, o servidor do KeebHub consegue abrir a chave, então quem opera o site poderia, em tese, usá-la. O prejuízo possível é o teto que você definiu, cada abertura fica no registro de auditoria da AWS e o código é aberto. Se preferir não confiar, use o caminho 3.</li>
-                <li>Desconectar apaga a chave cifrada do KeebHub na hora, mas não cancela a chave no OpenRouter (ele não deixa um aplicativo fazer isso): apague-a também no painel do OpenRouter. Sair do GitHub não apaga nada; a chave continua guardada para a próxima visita.</li>
-                <li>Só são enviados o keymap e os contadores de erro por tecla. Veja o conteúdo exato em “O que será enviado”, depois de conectar.</li>
-              </ul>
-            </details>
-          </div>
-          <p id="coach-local" class="pos hidden">Modo local: defina a variável de ambiente <code>OPENROUTER_API_KEY</code> e reinicie o servidor.</p>
+          <button id="coach-setup" class="primary">Configurar IA</button>
         </div>
         <div id="coach-on" class="hidden">
           <div class="row">
-            <input id="coach-model" list="coach-models" aria-label="Modelo" placeholder="Buscar modelo…" autocomplete="off" spellcheck="false" />
-            <datalist id="coach-models"></datalist>
             <button id="coach-run" class="primary">Analisar meus erros</button>
-            <button id="coach-out">Desconectar</button>
           </div>
-          <p id="coach-model-info" class="pos"></p>
+          <p id="coach-prefs"></p>
           <details id="coach-sent"><summary>O que será enviado</summary><pre id="coach-sent-body" class="diff"></pre></details>
           <div id="coach-result" class="coach-result"></div>
         </div>
