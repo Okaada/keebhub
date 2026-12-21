@@ -17,15 +17,23 @@ export function validChat(body) {
   return shape && messages.at(-1).role === "user" && messages.reduce((n, m) => n + m.content.length, 0) <= MAX_TOTAL;
 }
 
+// Raciocínio escolhido pelo usuário → limite de tokens do pedido. O raciocínio conta nesse
+// limite (low ≈ 20%, medium ≈ 50%, high ≈ 80%), então o limite cresce junto para sobrar
+// resposta. Sem teto, o modelo gasta tudo pensando e a resposta volta vazia ("length").
+const EFFORT = { low: 8000, medium: 16000, high: 32000 };
+
 // → { status, json }: json = { text } em caso de sucesso, { error } caso contrário.
 export async function chat(key, body) {
   if (!validChat(body)) return { status: 400, json: { error: "Pedido inválido." } };
-  const res = await fetch(`${API}/chat/completions`, {
+  const effort = Object.hasOwn(EFFORT, body.effort) ? body.effort : "low";
+  const ask = (extra) => fetch(`${API}/chat/completions`, {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    // 8000: modelo que raciocina gasta parte do limite antes de escrever a resposta.
-    body: JSON.stringify({ model: body.model, messages: body.messages, max_tokens: 8000 }),
+    body: JSON.stringify({ model: body.model, messages: body.messages, max_tokens: EFFORT.low, ...extra }),
   });
+  let res = await ask({ max_tokens: EFFORT[effort], reasoning: { effort } });
+  // Modelo que recusa o parâmetro de raciocínio ou o limite maior: repete sem eles.
+  if (res.status === 400) res = await ask({});
   const data = await res.json().catch(() => null);
   const choice = data?.choices?.[0];
   const content = choice?.message?.content;
@@ -38,7 +46,7 @@ export async function chat(key, body) {
     // 200 sem texto: o erro do provedor vem dentro da escolha, ou a resposta acabou antes do texto.
     const reason = String(choice?.finish_reason ?? "ausente").slice(0, 40);
     const empty = !data ? "O OpenRouter devolveu uma resposta que não é JSON."
-      : reason === "length" ? "A resposta do modelo foi cortada antes do texto (limite de tokens). Peça menos mudanças de cada vez."
+      : reason === "length" ? "O modelo gastou o limite de tokens antes de escrever a resposta. Tente de novo ou escolha outro modelo."
       : `O modelo não devolveu texto (finish_reason: ${reason}).`;
     return { status, json: { error: data?.error?.message || choice?.error?.message || (res.ok ? empty : `OpenRouter respondeu ${res.status}`) } };
   }

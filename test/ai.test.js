@@ -133,7 +133,7 @@ test("chat: falha do OpenRouter nunca vira 502/504 (o Cloudflare trocaria o corp
     reply(200, { choices: [{ finish_reason: "error", error: { message: "Overloaded" }, message: { content: null } }] });
     assert.equal((await chat("k", ask)).json.error, "Overloaded");
     reply(200, { choices: [{ finish_reason: "length", message: { content: null } }] });
-    assert.match((await chat("k", ask)).json.error, /cortada/);
+    assert.match((await chat("k", ask)).json.error, /gastou o limite/);
     reply(200, { choices: [{ finish_reason: "stop", message: { content: "" } }] });
     assert.equal((await chat("k", ask)).json.error, "O modelo não devolveu texto (finish_reason: stop).");
     globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => { throw new Error("não é JSON"); } });
@@ -150,4 +150,25 @@ test("login da IA: o retorno só vai para páginas da lista, nunca para uma URL 
   const { backTo } = await import("../functions/api/ai/[action].js");
   assert.equal(backTo("editor"), "/editor");
   for (const to of [undefined, "", "trainer", "https://evil.example", "//evil.example", "/editor"]) assert.equal(backTo(to), "/trainer");
+});
+
+test("chat: limita o raciocínio e repete sem o parâmetro se o modelo o recusar (400)", async () => {
+  const ask = { model: "a/b", messages: [{ role: "user", content: "oi" }] };
+  const real = globalThis.fetch;
+  const sent = [];
+  try {
+    globalThis.fetch = async (_url, init) => {
+      const body = JSON.parse(init.body);
+      sent.push([body.reasoning?.effort, body.max_tokens]);
+      return body.reasoning ? { ok: false, status: 400, json: async () => ({ error: { message: "reasoning não suportado" } }) }
+        : { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: "ok" } }] }) };
+    };
+    assert.deepEqual(await chat("k", ask), { status: 200, json: { text: "ok" } });
+    assert.deepEqual(sent, [["low", 8000], [undefined, 8000]]);
+    // Escolha do usuário: o limite cresce com o raciocínio; valor fora da lista vira "low".
+    sent.length = 0;
+    await chat("k", { ...ask, effort: "high" });
+    await chat("k", { ...ask, effort: "constructor" });
+    assert.deepEqual([sent[0], sent[2]], [["high", 32000], ["low", 8000]]);
+  } finally { globalThis.fetch = real; }
 });
