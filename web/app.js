@@ -17,6 +17,7 @@ const state = {
   // Pendentes antes de cada sugestão do assistente, presos ao `state.data` em que foram
   // aplicadas: salvar, recarregar ou trocar de perfil troca o objeto e invalida o desfazer.
   ai: { data: null, undo: [], changed: new Set() }, // changed = "layer:pos" da última sugestão
+  base: { data: null, json: "" }, // o que veio salvo do servidor, preso ao `state.data` (ver isDirty)
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -34,6 +35,15 @@ async function api(path, opts) {
 
 // O que o Salvar/Pré-visualizar/Exportar enviam: tudo o que está pendente na tela.
 const pending = () => ({ layers: state.data.layers, combos: state.data.combos, condLayers: state.data.condLayers });
+
+// Há na tela mudança que o Salvar ainda não gravou? Compara com o que chegou do servidor;
+// salvar ou recarregar troca o objeto `state.data` e refaz a referência.
+function isDirty() {
+  if (state.base.data !== state.data) state.base = { data: state.data, json: JSON.stringify(pending()) };
+  return state.base.json !== JSON.stringify(pending());
+}
+// Renomear, mover/apagar layer e salvar behaviors gravam tudo o que está pendente: diga isso.
+const ALSO_SAVED = "💾 Salvo, junto com as outras mudanças pendentes da tela.";
 
 async function load() {
   const { json } = await api("/api/keymap");
@@ -109,7 +119,8 @@ function renderLayers() {
   el.innerHTML = "";
   state.data.layers.forEach((l, i) => {
     const b = document.createElement("button");
-    b.textContent = l.displayName || l.name;
+    // O número é o que os bindings usam (&mo 1, &lt 2 …): fica à vista em toda aba.
+    b.innerHTML = `<span class="idx">${i}</span>${escapeHtml(l.displayName || l.name)}`;
     b.className = i === state.active ? "active" : "";
     b.title = "Clique para abrir · duplo-clique para renomear";
     // Single-click troca de layer SEM reconstruir a barra (senão o alvo do dblclick some).
@@ -139,6 +150,7 @@ function addLayer(copy) {
 // Mover e apagar renumeram o arquivo todo (&mo, &lt, combos, layers condicionais, #define),
 // então gravam na hora, junto com o que estiver pendente. `order` = índices atuais na ordem nova.
 async function reorder(order, active, done) {
+  const also = isDirty();
   const { ok, json } = await api("/api/keymap/layers", {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...pending(), order }),
   });
@@ -149,7 +161,7 @@ async function reorder(order, active, done) {
   }
   state.data = json; state.active = active; state.selected = null;
   render();
-  flash(done);
+  flash(also ? ALSO_SAVED : done);
 }
 
 function moveLayer(dir) {
@@ -282,8 +294,9 @@ function startRename(i, el, btn) {
     done = true;
     const name = input.value.trim();
     if (save && name && name !== (layer.displayName || layer.name)) {
+      const also = isDirty();
       layer.displayName = name;
-      await persistRename();
+      await persistRename(also);
     } else {
       render();
     }
@@ -295,7 +308,7 @@ function startRename(i, el, btn) {
   input.onblur = () => commit(true);
 }
 
-async function persistRename() {
+async function persistRename(also) {
   const { ok, json } = await api("/api/keymap", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -304,7 +317,7 @@ async function persistRename() {
   if (ok) {
     state.data = json;
     render();
-    flash("💾 Layer renomeada e salva.");
+    flash(also ? ALSO_SAVED : "💾 Layer renomeada e salva.");
   } else {
     render();
     flash("Não salvo: " + (json.validation ? "corrija os erros." : "falhou."), true);
@@ -331,6 +344,7 @@ function boardSize(el) {
 }
 
 function renderBoard() {
+  $("#pending").classList.toggle("hidden", !isDirty());
   const board = $("#board");
   boardSize(board);
   board.className = "board" + (state.tester ? " tester" : "");
@@ -856,7 +870,9 @@ async function openPreview() {
     ctx: {
       visual,
       afterLayers: state.data.layers,
-      active: visual.layers[0]?.index ?? state.active,
+      // abre na primeira layer com algo a ver: tecla mudada, senão combo, senão layer nova
+      active: visual.layers[0]?.index ?? visual.combos?.find((c) => c.layers)?.layers[0]
+        ?? (visual.layerDelta > 0 && !visual.combos?.length ? state.data.layers.length - visual.layerDelta : state.active),
       els: { layersSel: $("#preview-layers"), board: $("#preview-board"), footer: $("#preview-footer") },
     },
   };
@@ -881,40 +897,48 @@ function setPreviewView(view) {
 // ctx = { visual, afterLayers, els:{layersSel, board, footer}, active }
 function renderVisualDiff(ctx) {
   const byIndex = new Map(ctx.visual.layers.map((l) => [l.index, l]));
+  const firstNew = ctx.afterLayers.length - Math.max(0, ctx.visual.layerDelta || 0);
+  // Combos mudados que valem nesta layer (sem `layers` = todas): as teclas deles também são marcadas.
+  const combosOn = (i) => (ctx.visual.combos || []).filter((c) => c.positions && (!c.layers || c.layers.includes(i)));
   const sel = ctx.els.layersSel;
   sel.innerHTML = "";
   ctx.afterLayers.forEach((l, i) => {
-    const n = byIndex.get(i)?.changes.length || 0;
+    const n = (byIndex.get(i)?.changes.length || 0) + combosOn(i).length;
+    const fresh = i >= firstNew;
     const b = document.createElement("button");
-    b.innerHTML = `${escapeHtml(l.displayName || l.name)}${n ? ` <span class="pv-badge">${n}</span>` : ""}`;
+    b.innerHTML = `<span class="idx">${i}</span>${escapeHtml(l.displayName || l.name)}${n ? ` <span class="pv-badge">${n}</span>` : ""}${fresh ? ` <span class="soon">nova</span>` : ""}`;
     b.className = i === ctx.active ? "active" : "";
-    if (!n) b.classList.add("pv-empty");
+    if (!n && !fresh) b.classList.add("pv-empty");
     b.onclick = () => { ctx.active = i; renderVisualDiff(ctx); };
     sel.appendChild(b);
   });
-  drawVisualBoard(ctx.els.board, ctx.afterLayers[ctx.active], byIndex.get(ctx.active));
+  drawVisualBoard(ctx.els.board, ctx.afterLayers[ctx.active], byIndex.get(ctx.active), combosOn(ctx.active));
   renderVisualFooter(ctx.els.footer, ctx.visual);
 }
 
-function drawVisualBoard(board, layer, layerDiff) {
+function drawVisualBoard(board, layer, layerDiff, combos = []) {
   boardSize(board);
   board.className = "board pv-board";
   board.innerHTML = "";
   const changeByPos = new Map((layerDiff?.changes || []).map((c) => [c.pos, c]));
+  const comboByPos = new Map(combos.flatMap((c) => c.positions.map((p) => [p, c])));
   state.data.layout.keys.forEach((k, pos) => {
     const b = (layer && layer.bindings[pos]) || { ref: "none", params: [] };
     const div = document.createElement("div");
     const leg = legend(b);
     const cls = ["key"];
     cls.push(leg.cls || keyKind(b));
-    const ch = changeByPos.get(pos);
+    const ch = changeByPos.get(pos), combo = comboByPos.get(pos);
     if (ch) cls.push("diff-" + ch.kind);
+    else if (combo) cls.push("diff-" + combo.kind, "diff-combo");
     div.className = cls.join(" ");
     keyStyle(div, k);
     div.innerHTML =
       `<span class="tap">${escapeHtml(leg.tap)}</span>` +
       (leg.hold ? `<span class="hold">${escapeHtml(leg.hold)}</span>` : "");
-    div.title = ch ? `pos ${pos}: ${ch.before || "∅"} → ${ch.after || "∅"}` : `pos ${pos}: &${b.ref} ${b.params.join(" ")}`.trim();
+    div.title = ch ? `pos ${pos}: ${ch.before || "∅"} → ${ch.after || "∅"}`
+      : combo ? `combo ${combo.name}: ${combo.positions.join("+")} → ${combo.binding}`
+      : `pos ${pos}: &${b.ref} ${b.params.join(" ")}`.trim();
     board.appendChild(div);
   });
 }
@@ -923,7 +947,7 @@ function renderVisualFooter(el, v) {
   const parts = [];
   if (v.combos?.length) {
     const sign = { added: "+", removed: "−", modified: "~" };
-    parts.push("<strong>Combos:</strong> " + v.combos.map((c) => sign[c.kind] + escapeHtml(c.name)).join(" · "));
+    parts.push("<strong>Combos:</strong> " + v.combos.map((c) => sign[c.kind] + escapeHtml(c.name) + (c.positions ? ` <code>${escapeHtml(c.positions.join("+") + " → " + c.binding)}</code>` : "")).join(" · "));
   }
   if (v.sensors?.length) {
     parts.push("<strong>Encoders:</strong> " + v.sensors
@@ -1188,6 +1212,7 @@ async function saveBehaviors() {
       newBehaviors.push({ ref: name, compatible: state.newForm.compatible, config, bindings });
     }
   }
+  const also = isDirty();
   const { ok, json } = await api("/api/keymap", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -1197,6 +1222,7 @@ async function saveBehaviors() {
     state.data = json;
     $("#behaviors-result").textContent = "✓ Salvo.";
     render();
+    if (also) flash(ALSO_SAVED);
     openBehaviors();
   } else {
     const errs = [...(json.newBehaviorErrors || []), ...(json.behaviorValidation?.errors || []), ...(json.validation?.errors || [])];

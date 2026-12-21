@@ -98,6 +98,8 @@ export const EXACT = {
   "O repo de build tem uma versão diferente da do editor. \"Adotar\" substitui a cópia do editor pela do repo (fonte da verdade após o merge).":
     "The build repo has a different version from the editor. \"Adopt\" replaces the editor's copy with the repo's (the source of truth after a merge).",
   "Adotar versão do repo": "Adopt the repo version", "Texto": "Text",
+  "Mudanças não salvas": "Unsaved changes", "nova": "new", "tecla de combo": "combo key",
+  "💾 Salvo, junto com as outras mudanças pendentes da tela.": "💾 Saved, along with the other pending changes on screen.",
   "adicionada": "added", "alterada": "changed", "removida": "removed",
   "Pré-visualizar mudanças": "Preview changes", "Calculando diff…": "Computing diff…",
   "⚠ Edição inválida — corrija antes de salvar:": "⚠ Invalid edit — fix it before saving:",

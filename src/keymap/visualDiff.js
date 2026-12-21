@@ -15,15 +15,16 @@ function classify(before, after) {
   return "modified";
 }
 
-// Itens casados por nome: novo, apagado ou alterado (`fields` = o que conta como mudança).
-function namedDiff(before, after, fields) {
+// Itens casados por nome: novo, apagado ou alterado (`fields` = o que conta como mudança;
+// `extra` = dados do item que vão junto, para quem desenha).
+function namedDiff(before, after, fields, extra = () => ({})) {
   const key = (c) => JSON.stringify(fields(c));
   return [
     ...after.map((a) => {
       const b = before.find((x) => x.name === a.name);
-      return !b ? { name: a.name, kind: "added" } : key(a) !== key(b) ? { name: a.name, kind: "modified" } : null;
+      return !b ? { name: a.name, kind: "added", ...extra(a) } : key(a) !== key(b) ? { name: a.name, kind: "modified", ...extra(a) } : null;
     }).filter(Boolean),
-    ...before.filter((b) => !after.some((a) => a.name === b.name)).map((b) => ({ name: b.name, kind: "removed" })),
+    ...before.filter((b) => !after.some((a) => a.name === b.name)).map((b) => ({ name: b.name, kind: "removed", ...extra(b) })),
   ];
 }
 
@@ -42,13 +43,14 @@ export function visualDiff({
   // Teclas por posição/layer
   const layers = [];
   layersAfter.forEach((la, index) => {
-    const lb = layersBefore[index];
-    if (!lb) return;
+    // Layer nova: não há "antes"; toda tecla preenchida entra como adicionada.
+    const lb = layersBefore[index] || { bindings: [] };
     const changes = [];
     const n = Math.max(la.bindings.length, lb.bindings.length);
     for (let pos = 0; pos < n; pos++) {
       const before = lb.bindings[pos];
       const after = la.bindings[pos];
+      if (!layersBefore[index] && isEmpty(after)) continue;
       const bs = before ? bindingToString(before) : "";
       const as = after ? bindingToString(after) : "";
       if (bs !== as) changes.push({ pos, before: bs, after: as, kind: classify(before, after) });
@@ -84,7 +86,9 @@ export function visualDiff({
     if (bv !== a) renames.push({ index, before: bv, after: a });
   });
 
-  const combos = namedDiff(combosBefore, combosAfter, (c) => [c.positions, c.binding, c.timeoutMs ?? null, c.layers ?? null]);
+  const combos = namedDiff(combosBefore, combosAfter, (c) => [c.positions, c.binding, c.timeoutMs ?? null, c.layers ?? null],
+    // onde o combo fica no teclado: é o que deixa o diff visual marcar as teclas dele
+    (c) => ({ positions: (c.positions || []).map(Number), layers: c.layers ? c.layers.map(Number) : null, binding: c.binding ? bindingToString(c.binding) : "" }));
   const condLayers = namedDiff(condBefore, condAfter, (c) => [c.ifLayers, c.thenLayer]);
 
   return { layers, behaviors, renames, combos, condLayers, sensors, layerDelta: layersAfter.length - layersBefore.length };

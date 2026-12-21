@@ -112,6 +112,9 @@ button.quiet { background: transparent; border-color: transparent; box-shadow: n
 button.quiet:hover { background: var(--panel-2); color: var(--text); border-color: transparent; }
 .menu-btn { display: inline-flex; align-items: center; gap: 6px; }
 .menu-btn svg { opacity: .8; }
+/* mudanças na tela que o Salvar ainda não gravou */
+.pending { font-size: 12px; white-space: nowrap; color: var(--text); }
+.pending::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 99px; background: var(--alpha); }
 .commit { display: flex; align-items: center; gap: 8px; margin-left: 6px; padding-left: 14px; border-left: 1px solid var(--line); }
 /* Menus da barra: popover nativo (Esc e clique fora fecham), posicionado sob o botão pelo app.js. */
 .menu { position: fixed; inset: auto; margin: 0; min-width: 210px; padding: 6px; background: var(--panel); color: var(--text); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: 0 4px 0 var(--edge); }
@@ -137,6 +140,7 @@ label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px
 .layers button { background: transparent; border-color: transparent; color: var(--muted); padding: 5px 12px; box-shadow: none; }
 .layers button:hover { background: var(--panel-2); color: var(--text); border-color: transparent; }
 .layers button.active { background: var(--alpha); color: var(--ink); border-color: var(--alpha); font-weight: 600; box-shadow: 0 2px 0 var(--alpha-edge); }
+.layers .idx { margin-right: 7px; font: 500 11px/1 var(--mono); opacity: .75; }
 .layers input { width: 130px; padding: 4px 8px; border-color: var(--alpha); }
 
 /* ---- área principal ---- */
@@ -252,6 +256,10 @@ dialog input, dialog select { width: 100%; }
 #preview-visual, #sync-visual, #pull-visual { overflow-x: auto; }
 .key.diff-added, .key.diff-modified, .key.diff-removed { box-shadow: 0 0 0 2px var(--panel-2), 0 0 0 4px var(--dc), 0 3px 0 color-mix(in srgb, var(--kc) 62%, #000); }
 .key.diff-removed { opacity: .75; }
+/* tecla que faz parte de um combo mudado: mesma cor do estado, marca redonda */
+.pv-board .key.diff-combo::after, .pv-legend .sw.diff-combo { border-radius: 99px; }
+.layers button .soon { margin-left: 4px; color: inherit; border-color: currentColor; }
+.pv-legend .sw.diff-combo { background: var(--muted); }
 .pv-legend { color: var(--muted); font-size: 12px; text-align: center; margin: 8px 0 2px; }
 .pv-legend .sw { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; margin: 0 4px 0 12px; vertical-align: middle; background: var(--dc); font: 700 11px/1 var(--mono); }
 /* marca + ~ − além da cor: o estado do diff não depende só do matiz */

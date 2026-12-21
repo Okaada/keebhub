@@ -697,3 +697,19 @@ test("apagar layer do meio: renumera as seguintes; recusa se ainda é usada", ()
   assert.equal(noDefine.ok, false);
   assert.match(noDefine.errors.join(" "), /NAV/);
 });
+
+test("visualDiff: layer nova mostra as teclas preenchidas; combo leva posições, layers e binding", () => {
+  const kp = (k) => ({ ref: "kp", params: [k] }), trans = { ref: "trans", params: [] };
+  const base = [{ name: "base", bindings: [kp("A"), kp("B")] }];
+  const combo = { name: "combo_esc", positions: ["0", "1"], binding: kp("ESC"), timeoutMs: null, layers: ["0"] };
+  const d = visualDiff({
+    layersBefore: base, layersAfter: [...base, { name: "layer_1", bindings: [kp("N1"), trans] }],
+    combosBefore: [{ ...combo, name: "velho" }], combosAfter: [combo],
+  });
+  assert.deepEqual(d.layers, [{ index: 1, name: "layer_1", changes: [{ pos: 0, before: "", after: "&kp N1", kind: "added" }] }]);
+  assert.equal(d.layerDelta, 1);
+  assert.deepEqual(d.combos, [
+    { name: "combo_esc", kind: "added", positions: [0, 1], layers: [0], binding: "&kp ESC" },
+    { name: "velho", kind: "removed", positions: [0, 1], layers: [0], binding: "&kp ESC" },
+  ]);
+});
