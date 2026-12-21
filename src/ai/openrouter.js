@@ -23,15 +23,24 @@ export async function chat(key, body) {
   const res = await fetch(`${API}/chat/completions`, {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({ model: body.model, messages: body.messages, max_tokens: 4000 }),
+    // 8000: modelo que raciocina gasta parte do limite antes de escrever a resposta.
+    body: JSON.stringify({ model: body.model, messages: body.messages, max_tokens: 8000 }),
   });
-  const data = await res.json().catch(() => ({}));
-  const text = data.choices?.[0]?.message?.content;
-  if (!res.ok || typeof text !== "string") {
+  const data = await res.json().catch(() => null);
+  const choice = data?.choices?.[0];
+  const content = choice?.message?.content;
+  // Alguns provedores mandam o texto em partes: [{ type: "text", text }].
+  const text = Array.isArray(content) ? content.map((p) => (typeof p?.text === "string" ? p.text : "")).join("") : content;
+  if (!res.ok || typeof text !== "string" || !text.trim()) {
     // Nunca 502/504: o Cloudflare troca essas respostas pela página de erro dele e o motivo
     // não chega ao navegador.
     const status = res.ok || res.status === 502 || res.status === 504 ? 500 : res.status;
-    return { status, json: { error: data.error?.message || `OpenRouter respondeu ${res.status}` } };
+    // 200 sem texto: o erro do provedor vem dentro da escolha, ou a resposta acabou antes do texto.
+    const reason = String(choice?.finish_reason ?? "ausente").slice(0, 40);
+    const empty = !data ? "O OpenRouter devolveu uma resposta que não é JSON."
+      : reason === "length" ? "A resposta do modelo foi cortada antes do texto (limite de tokens). Peça menos mudanças de cada vez."
+      : `O modelo não devolveu texto (finish_reason: ${reason}).`;
+    return { status, json: { error: data?.error?.message || choice?.error?.message || (res.ok ? empty : `OpenRouter respondeu ${res.status}`) } };
   }
   return { status: 200, json: { text } };
 }
