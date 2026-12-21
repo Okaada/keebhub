@@ -100,6 +100,8 @@ export const EXACT = {
   "Adotar versão do repo": "Adopt the repo version", "Texto": "Text",
   "Mudanças não salvas": "Unsaved changes", "nova": "new", "tecla de combo": "combo key",
   "💾 Salvo, junto com as outras mudanças pendentes da tela.": "💾 Saved, along with the other pending changes on screen.",
+  "O OpenRouter devolveu uma resposta que não é JSON.": "OpenRouter returned a response that is not JSON.",
+  "A resposta do modelo foi cortada antes do texto (limite de tokens). Peça menos mudanças de cada vez.": "The model's reply was cut off before any text (token limit). Ask for fewer changes at a time.",
   "adicionada": "added", "alterada": "changed", "removida": "removed",
   "Pré-visualizar mudanças": "Preview changes", "Calculando diff…": "Computing diff…",
   "⚠ Edição inválida — corrija antes de salvar:": "⚠ Invalid edit — fix it before saving:",
@@ -260,7 +262,7 @@ export const EXACT = {
   "Usar meus erros do treino": "Use my trainer mistakes", "Enviar": "Send", "Desfazer sugestão": "Undo suggestion",
   "Pensando…": "Thinking…", "Pesquisando e pensando…": "Searching and thinking…", "Escolha um modelo.": "Pick a model.",
   "Sugestão desfeita.": "Suggestion undone.", "Nada a desfazer: o keymap foi salvo ou recarregado depois da sugestão.": "Nothing to undo: the keymap was saved or reloaded after the suggestion.",
-  "Aplicado (pendente, salve para gravar):": "Applied (pending, save to keep):", "Recusado:": "Rejected:",
+  "Aplicado (pendente, salve para gravar):": "Applied (pending, save to keep):", "Recusado:": "Rejected:", "Ainda falta:": "Still to do:", "Continuar": "Continue",
   "Sugestão aplicada. Revise e salve para gravar.": "Suggestion applied. Review and save to keep it.",
 };
 

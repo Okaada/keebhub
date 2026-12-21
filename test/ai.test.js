@@ -129,6 +129,18 @@ test("chat: falha do OpenRouter nunca vira 502/504 (o Cloudflare trocaria o corp
     assert.deepEqual(await chat("k", ask), { status: 500, json: { error: "OpenRouter respondeu 504" } });
     reply(200, { error: { message: "sem resposta do modelo" } }); // 200 sem texto
     assert.deepEqual(await chat("k", ask), { status: 500, json: { error: "sem resposta do modelo" } });
+    // 200 sem texto: diz por quê
+    reply(200, { choices: [{ finish_reason: "error", error: { message: "Overloaded" }, message: { content: null } }] });
+    assert.equal((await chat("k", ask)).json.error, "Overloaded");
+    reply(200, { choices: [{ finish_reason: "length", message: { content: null } }] });
+    assert.match((await chat("k", ask)).json.error, /cortada/);
+    reply(200, { choices: [{ finish_reason: "stop", message: { content: "" } }] });
+    assert.equal((await chat("k", ask)).json.error, "O modelo não devolveu texto (finish_reason: stop).");
+    globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => { throw new Error("não é JSON"); } });
+    assert.match((await chat("k", ask)).json.error, /não é JSON/);
+    // texto em partes também vale
+    reply(200, { choices: [{ message: { content: [{ type: "text", text: "o" }, { type: "text", text: "k" }] } }] });
+    assert.deepEqual(await chat("k", ask), { status: 200, json: { text: "ok" } });
     reply(402, { error: { message: "Insufficient credits" } });
     assert.equal((await chat("k", ask)).status, 402);
   } finally { globalThis.fetch = real; }
