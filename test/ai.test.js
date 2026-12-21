@@ -145,3 +145,9 @@ test("chat: falha do OpenRouter nunca vira 502/504 (o Cloudflare trocaria o corp
     assert.equal((await chat("k", ask)).status, 402);
   } finally { globalThis.fetch = real; }
 });
+
+test("login da IA: o retorno só vai para páginas da lista, nunca para uma URL do pedido", async () => {
+  const { backTo } = await import("../functions/api/ai/[action].js");
+  assert.equal(backTo("editor"), "/editor");
+  for (const to of [undefined, "", "trainer", "https://evil.example", "//evil.example", "/editor"]) assert.equal(backTo(to), "/trainer");
+});

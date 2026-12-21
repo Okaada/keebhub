@@ -89,7 +89,7 @@ export const EXACT = {
   "Behavior fora do catálogo: parâmetros livres.": "Behavior not in the catalog: free-form parameters.",
   "configurar": "configure",
   // status
-  "💾 Salvo no .keymap.": "💾 Saved.", "💾 Layer renomeada e salva.": "💾 Layer renamed and saved.",
+  "💾 Salvo no .keymap.": "💾 Saved.", "Layer renomeada. Salve para gravar.": "Layer renamed. Save to keep it.", "Salvar behaviors e mudanças pendentes": "Save behaviors and pending changes",
   "Não salvo: corrija os erros.": "Not saved: fix the errors.", "Não salvo: falhou.": "Not saved: it failed.",
   "↻ Recarregado do disco.": "↻ Reloaded from disk.",
   "⬇ Já está igual ao repo de build.": "⬇ Already matches the build repo.", "⬇ Adotado do repo de build.": "⬇ Adopted from the build repo.",
@@ -256,7 +256,8 @@ export const EXACT = {
   "Assistente": "Assistant", "IA": "AI",
   "Assistente de IA: peça mudanças no keymap (usa sua chave do OpenRouter)": "AI assistant: ask for keymap changes (uses your OpenRouter key)",
   "Peça mudanças em linguagem natural: um combo para Esc, setas na home row, revisar seus hold-taps. A IA propõe, você revê no diff e salva.": "Ask for changes in plain words: a combo for Esc, arrows on the home row, a review of your hold-taps. The AI proposes, you review the diff and save.",
-  "Conecte sua chave do": "Connect your", "na página": "key on the", "A mesma chave vale aqui.": "page. The same key works here.",
+  "Conecte sua chave do": "Connect your", "na página": "key on the", "A mesma chave vale aqui.": "page. The same key works here.", "Conectar com OpenRouter": "Connect with OpenRouter",
+  "Um clique. O OpenRouter cria uma chave só para o KeebHub, com teto de gasto e validade que você confirma. Depois você volta para cá.": "One click. OpenRouter creates a key just for KeebHub, with a spending cap and expiry you confirm. Then you come back here.",
   "Pedido ao assistente": "Request to the assistant", "Ex.: crie um combo nas teclas J e K para Esc": "E.g. make a combo on J and K for Esc",
   "Buscar dicas na web": "Search the web for tips", "custo extra no OpenRouter": "extra cost on OpenRouter",
   "Usar meus erros do treino": "Use my trainer mistakes", "Enviar": "Send", "Desfazer sugestão": "Undo suggestion",

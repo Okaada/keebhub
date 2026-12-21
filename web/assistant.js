@@ -32,6 +32,8 @@ export function initAssistant(app) {
     <h2>Assistente <span class="soon">IA</span></h2>
     <div class="assist-off hidden">
       <p class="pos">Peça mudanças em linguagem natural: um combo para Esc, setas na home row, revisar seus hold-taps. A IA propõe, você revê no diff e salva.</p>
+      <p class="assist-oauth hidden"><a class="btn-primary" href="/api/ai/login?to=editor">Conectar com OpenRouter</a></p>
+      <p class="pos assist-oauth hidden">Um clique. O OpenRouter cria uma chave só para o KeebHub, com teto de gasto e validade que você confirma. Depois você volta para cá.</p>
       <p class="pos assist-connect">Conecte sua chave do <a href="https://openrouter.ai" rel="noopener">OpenRouter</a> na página <a href="/trainer#coach">Treino</a>. A mesma chave vale aqui.</p>
       <p class="pos assist-local hidden">Modo local: defina a variável de ambiente <code>OPENROUTER_API_KEY</code> e reinicie o servidor.</p>
     </div>
@@ -141,7 +143,9 @@ export function initAssistant(app) {
       const { json: status } = await call("status");
       q(".assist-off").classList.toggle("hidden", !!status.connected);
       q(".assist-on").classList.toggle("hidden", !status.connected);
-      q(".assist-connect").classList.toggle("hidden", !!status.local);
+      // Conectar aqui mesmo só para quem já entrou com o GitHub; senão, o caminho é a página Treino.
+      for (const el of panel.querySelectorAll(".assist-oauth")) el.classList.toggle("hidden", !status.signedIn || !!status.local);
+      q(".assist-connect").classList.toggle("hidden", !!status.local || !!status.signedIn);
       q(".assist-local").classList.toggle("hidden", !status.local);
       if (status.connected) await modelPicker(q(".assist-model"), q("#assist-models"), q(".assist-model-info"));
       this.ready = !!status.connected;

@@ -45,7 +45,9 @@ O coach é opcional (BYOK: o usuário traz a própria chave; o KeebHub não vend
 1. **Modo local**: `OPENROUTER_API_KEY` no ambiente. A chave não passa pelo navegador nem pelo site.
 2. **Conectar com OpenRouter** (OAuth PKCE): o usuário autoriza no OpenRouter, que cria uma chave
    dedicada. O KeebHub sugere teto de US$ 5 e validade de 30 dias; o usuário ajusta e pode revogar
-   no painel do OpenRouter. Não há segredo de aplicação do OpenRouter no servidor.
+   no painel do OpenRouter. Não há segredo de aplicação do OpenRouter no servidor. O retorno vai
+   para `/trainer` ou `/editor` (`?to=editor`), escolhidos de uma lista fixa: nenhuma URL do
+   pedido vira destino de redirecionamento.
 3. **Chave colada**: enviada uma vez por `POST`.
 
 Nos caminhos 2 e 3 a chave é guardada no servidor, e por isso exigem login com o GitHub:

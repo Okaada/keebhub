@@ -275,6 +275,8 @@ if (ok) {
     startDrill(text) { st.custom = text; newRound(); },
   });
 } else {
-  $("#tr-text").textContent = "Não consegui carregar o keymap: " + (json.error || "erro desconhecido");
+  // #tr-text fica fora da tradução automática (é o texto do treino): traduza aqui.
+  const en = document.documentElement.lang === "en";
+  $("#tr-text").textContent = (en ? "Could not load the keymap: " : "Não consegui carregar o keymap: ") + (json.error || (en ? "unknown error" : "erro desconhecido"));
 }
 document.body.classList.remove("booting");
