@@ -46,6 +46,13 @@ export function initAssistant(app) {
         <textarea rows="3" aria-label="Pedido ao assistente" placeholder="Ex.: crie um combo nas teclas J e K para Esc" required></textarea>
         <label class="check"><input type="checkbox" class="assist-web" /> Buscar dicas na web <span class="hint-desc">custo extra no OpenRouter</span></label>
         <label class="check"><input type="checkbox" class="assist-train" /> Usar meus erros do treino</label>
+        <label class="check">Raciocínio
+          <select class="assist-effort" title="Quanto o modelo pensa antes de responder. Mais raciocínio gasta mais da sua chave.">
+            <option value="low">Baixo · gasta menos</option>
+            <option value="medium">Médio</option>
+            <option value="high">Alto · gasta mais</option>
+          </select>
+        </label>
         <div class="assist-actions">
           <button class="primary assist-send">Enviar</button>
           <button type="button" class="assist-undo" disabled>Desfazer sugestão</button>
@@ -63,7 +70,7 @@ export function initAssistant(app) {
 
   function request(text) {
     const user = JSON.stringify({ keymap: keymapContext(app.data(), errors()), pedido: text });
-    return { model: model(), messages: [{ role: "system", content: SYSTEM }, ...history.slice(-2 * MAX_TURNS), { role: "user", content: user }] };
+    return { model: model(), effort: q(".assist-effort").value, messages: [{ role: "system", content: SYSTEM }, ...history.slice(-2 * MAX_TURNS), { role: "user", content: user }] };
   }
 
   function say(cls, text) {
@@ -82,6 +89,9 @@ export function initAssistant(app) {
   }
 
   q(".assist-train").disabled = !trainingErrors(stats()).length;
+  q(".assist-effort").value = localStorage.getItem("ks.ai.effort") || "low";
+  if (!q(".assist-effort").value) q(".assist-effort").value = "low"; // valor guardado desconhecido
+  q(".assist-effort").onchange = () => localStorage.setItem("ks.ai.effort", q(".assist-effort").value);
   q(".assist-sent").ontoggle = () => {
     if (q(".assist-sent").open) q(".assist-sent pre").textContent = JSON.stringify(request(q("textarea").value.trim() || "…"), null, 1);
   };
