@@ -34,12 +34,15 @@ const st = {
   mode: localStorage.getItem("ks.train.mode") || "words",
   lang: localStorage.getItem("ks.train.lang") || (document.documentElement.lang === "en" ? "en" : "pt"),
   text: "", i: 0, errors: 0, miss: new Map(), start: null, end: null, custom: null,
+  dead: false, // a tecla morta do caractere atual já foi apertada
   view: null, viewLayer: 0, // view: "heat" (mapa de erros) ou "fingers" (dedos)
   fingers: [], finger: null, // dedo de cada posição; dedo em treino (null = todos)
 };
 
 const pick = (list, n) => Array.from({ length: n }, () => list[Math.floor(Math.random() * list.length)]);
 const reachable = (token) => [...token].every((c) => locate(st.map, c));
+// Sem tecla morta no layout escolhido, a palavra entra sem os acentos.
+const plain = (token) => (reachable(token) ? token : token.normalize("NFD").replace(/\p{M}/gu, ""));
 const fingerOf = (ch) => st.fingers[locate(st.map, ch)?.pos];
 
 // Treino de um dedo: as peças do modo com mais teclas dele; se nenhuma tem, grupos
@@ -54,12 +57,12 @@ function fingerPool(usable) {
 
 function newRound() {
   const source = st.mode === "words" ? WORDS[st.lang] : st.mode === "symbols" ? SYMBOL_TOKENS : CODE_LINES;
-  let usable = source.filter(reachable); // só o que este keymap consegue digitar
+  let usable = source.map(plain).filter(reachable); // só o que este keymap consegue digitar
   if (st.finger != null) usable = fingerPool(usable);
   const n = st.mode === "words" ? 24 : st.mode === "symbols" ? 14 : 3;
   const text = st.custom ?? (usable.length ? pick(usable, n).join(" ") : ""); // `custom`: treino do coach, uma vez
   st.custom = null;
-  Object.assign(st, { text, i: 0, errors: 0, miss: new Map(), start: null, end: null });
+  Object.assign(st, { text, i: 0, errors: 0, miss: new Map(), start: null, end: null, dead: false });
   $("#tr-result").classList.add("hidden");
   $("#tr-text").classList.remove("miss");
   render();
@@ -99,12 +102,15 @@ function render() {
   }).join("");
 
   const ch = st.text[st.i];
-  const loc = ch == null ? null : locate(st.map, ch);
+  const full = ch == null ? null : locate(st.map, ch);
+  const first = full?.dead && !st.dead; // falta apertar a tecla morta
+  const loc = first ? full.dead : full; // a tecla a apertar agora
   const layer = loc && st.data.layers[loc.layer];
   $("#tr-hint").innerHTML = loc
     ? `Próxima: <kbd>${ch === " " ? "espaço" : esc(ch)}</kbd> · <b class="${fgClass(st.fingers[loc.pos])}">${FINGERS[st.fingers[loc.pos]]}</b>` +
       (loc.layer ? ` · segure <b class="via-t">${esc(layer.displayName || layer.name)}</b>` : "") +
-      (loc.shift ? ` · com <b class="shift-t">Shift</b>` : "")
+      (loc.shift ? ` · com <b class="shift-t">Shift</b>` : "") +
+      (first ? ` · primeiro a tecla morta <kbd>${esc(loc.ch)}</kbd>` : full.dead ? ` · agora <kbd>${full.base === " " ? "espaço" : esc(full.base)}</kbd>` : "")
     : "";
   renderBoard(loc);
 }
@@ -174,12 +180,18 @@ window.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey) return; // atalhos do navegador seguem funcionando
   if (e.target.closest?.("input, select, textarea, summary")) return; // digitando no painel do coach
   if (e.key === "Escape" || e.key === "Tab" || (e.key === "Enter" && st.end)) { e.preventDefault(); return newRound(); }
-  if (e.key.length !== 1 || st.end || !st.text) return;
+  if (st.end || !st.text) return;
+  const want = st.text[st.i], loc = locate(st.map, want);
+  // Tecla morta: o navegador avisa com "Dead" (alguns sistemas mandam o próprio acento).
+  if (loc?.dead && !st.dead && (e.key === "Dead" || e.key === loc.dead.ch)) { st.dead = true; return render(); }
+  if (e.key.length !== 1) return;
   e.preventDefault(); // espaço não rola a página; ' e / não abrem a busca
   st.start ??= Date.now();
-  const want = st.text[st.i];
-  record(want, e.key === want);
-  if (e.key === want) {
+  // Depois da morta o sistema pode entregar a letra já acentuada ou só a tecla apertada.
+  const hit = e.key === want || (st.dead && e.key === loc.base);
+  st.dead = false;
+  record(want, hit);
+  if (hit) {
     st.i++;
     $("#tr-text").classList.remove("miss");
     if (st.i === st.text.length) return finish();
