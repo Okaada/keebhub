@@ -37,12 +37,15 @@ async function store(env, id, key) {
     .bind(id, blob, new Date().toISOString()).run();
 }
 const SIGN_IN = "Entre com o GitHub primeiro.";
+// Para onde voltar depois de conectar: só estas páginas, nunca uma URL vinda do pedido.
+export const backTo = (to) => (to === "editor" ? "/editor" : "/trainer");
 
 const GET = {
   // OAuth PKCE do OpenRouter: sem registro de app nem client secret. Sugere uma chave
   // com teto de gasto e validade; o usuário ajusta na tela de autorização.
   async login({ url, request }) {
-    if (!(await userId(request))) return redirect("/trainer"); // sem dono, não há onde guardar
+    const to = url.searchParams.get("to") === "editor" ? "editor" : "trainer";
+    if (!(await userId(request))) return redirect(backTo(to)); // sem dono, não há onde guardar
     const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
     const state = crypto.randomUUID();
     const auth = new URL("https://openrouter.ai/auth");
@@ -52,13 +55,13 @@ const GET = {
       code_challenge_method: "S256",
       state, key_label: "KeebHub", limit: "5", expiration: "30-days",
     });
-    return redirect(auth.href, [`${PKCE}=${state}.${verifier}; ${ATTRS}; Max-Age=600`]);
+    return redirect(auth.href, [`${PKCE}=${state}.${verifier}.${to}; ${ATTRS}; Max-Age=600`]);
   },
   async callback({ url, request, env }) {
     const code = url.searchParams.get("code");
-    const [state, verifier] = (cookie(request, PKCE) || "").split(".");
+    const [state, verifier, to] = (cookie(request, PKCE) || "").split(".");
     const clear = `${PKCE}=; ${ATTRS}; Max-Age=0`;
-    if (!code) return redirect("/trainer", [clear]); // usuário recusou
+    if (!code) return redirect(backTo(to), [clear]); // usuário recusou
     if (!verifier || state !== url.searchParams.get("state")) return new Response("Conexão inválida (state).", { status: 400 });
     const id = await userId(request);
     if (!id) return new Response(SIGN_IN, { status: 401 });
@@ -70,7 +73,7 @@ const GET = {
     const { key } = await res.json().catch(() => ({}));
     if (!res.ok || !KEY_RE.test(key || "")) return new Response("O OpenRouter recusou a conexão.", { status: 400 });
     await store(env, id, key);
-    return redirect("/trainer", [clear]);
+    return redirect(backTo(to), [clear]);
   },
   async status({ request, env }) {
     const id = await userId(request);

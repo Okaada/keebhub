@@ -545,6 +545,7 @@ main.guide {
 .assist-msg ul { margin: 4px 0 0; padding-left: 18px; white-space: normal; }
 .assist-list-title { margin: 8px 0 0; font-weight: 600; }
 .assist-next { margin-top: 8px; }
+.assist .btn-primary { font-size: 13px; padding: .6em 1.1em; border-radius: 8px; }
 .assist textarea { width: 100%; resize: vertical; font: inherit; font-size: 13px; }
 .assist-actions { display: flex; gap: 8px; margin-top: 8px; }
 .assist details { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
