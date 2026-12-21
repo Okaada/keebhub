@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { parseKeymap } from "../src/keymap/parser.js";
 import { effectiveCatalog } from "../src/keymap/validate.js";
-import { keycodeChar, buildCharMap, locate, layerKeyPos, heatByPos, heatLevel } from "../web/charmap.js";
+import { keycodeChar, buildCharMap, locate, layerKeyPos, heatByPos, heatLevel, fingerMap } from "../web/charmap.js";
 
 test("keycodeChar: letras, dígitos, nomes e LS()", () => {
   assert.equal(keycodeChar("A"), "a");
@@ -58,4 +58,21 @@ test("mapa de erros: soma por tecla física e faixas pela taxa de erro", () => {
   assert.deepEqual([heat.get("0:0"), heat.get("0:1"), heat.get("0:2"), undefined].map(heatLevel), [2, 4, null, null]);
   assert.deepEqual([{ h: 5, m: 0 }, { h: 99, m: 1 }, { h: 17, m: 3 }].map(heatLevel), [0, 1, 3]);
   assert.equal(heatByPos(null, map).size, 0);
+});
+
+test("fingerMap: colunas viram dedos, última linha vira polegar", async () => {
+  const layout = async (name) => JSON.parse(await readFile(new URL(`../src/layout/${name}.layout.json`, import.meta.url), "utf8"));
+  const lily = fingerMap(await layout("lily58"));
+  assert.deepEqual(lily.slice(0, 12), [0, 0, 1, 2, 3, 3, 6, 6, 7, 8, 9, 9]);
+  assert.deepEqual(lily.slice(42, 44), [3, 6], "teclas internas extras: indicador");
+  assert.deepEqual(lily.slice(50), [4, 4, 4, 4, 5, 5, 5, 5]);
+  // roBa: 5 colunas por lado e a última linha continua as colunas de fora
+  const roba = fingerMap(await layout("roBa"));
+  assert.deepEqual(roba.slice(0, 10), [0, 1, 2, 3, 3, 6, 6, 7, 8, 9]);
+  assert.deepEqual(roba.slice(34), [0, 1, 2, 4, 4, 4, 5, 5, 9]);
+  for (const name of ["corne", "sofle", "avalanche"]) {
+    const l = await layout(name), f = fingerMap(l);
+    assert.equal(f.length, l.keyCount);
+    assert.ok(f.slice(l.rows.at(-1)[0]).every((x) => x === 4 || x === 5), `${name}: polegares`);
+  }
 });

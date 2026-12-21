@@ -2,7 +2,7 @@
 // qual layer segurar e se precisa de Shift. Só no modo online (usa o perfil do editor).
 import { initCoach } from "./ai.js";
 import { boardHtml, setLocale } from "./legend.js";
-import { buildCharMap, locate, layerKeyPos, LOCALES, savedLocale, heatByPos, heatLevel } from "./charmap.js";
+import { buildCharMap, locate, layerKeyPos, LOCALES, savedLocale, heatByPos, heatLevel, fingerMap } from "./charmap.js";
 import { WORDS, SYMBOL_TOKENS, CODE_LINES } from "./words.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -23,6 +23,10 @@ function record(ch, hit) {
   localStorage.setItem(STATS_KEY, JSON.stringify(stats));
 }
 
+// Índices de `fingerMap`: da esquerda para a direita.
+const FINGERS = ["mindinho esq.", "anelar esq.", "médio esq.", "indicador esq.", "polegar esq.", "polegar dir.", "indicador dir.", "médio dir.", "anelar dir.", "mindinho dir."];
+const fgClass = (f) => "fg-" + (f < 5 ? f : 9 - f); // mesma cor para o mesmo dedo das duas mãos
+
 const MODES = { words: "Palavras", symbols: "Números e símbolos", code: "Código" };
 
 const st = {
@@ -30,15 +34,28 @@ const st = {
   mode: localStorage.getItem("ks.train.mode") || "words",
   lang: localStorage.getItem("ks.train.lang") || (document.documentElement.lang === "en" ? "en" : "pt"),
   text: "", i: 0, errors: 0, miss: new Map(), start: null, end: null, custom: null,
-  heat: false, heatLayer: 0,
+  view: null, viewLayer: 0, // view: "heat" (mapa de erros) ou "fingers" (dedos)
+  fingers: [], finger: null, // dedo de cada posição; dedo em treino (null = todos)
 };
 
 const pick = (list, n) => Array.from({ length: n }, () => list[Math.floor(Math.random() * list.length)]);
 const reachable = (token) => [...token].every((c) => locate(st.map, c));
+const fingerOf = (ch) => st.fingers[locate(st.map, ch)?.pos];
+
+// Treino de um dedo: as peças do modo com mais teclas dele; se nenhuma tem, grupos
+// soltos com os caracteres que ele alcança.
+function fingerPool(usable) {
+  const share = (t) => [...t].filter((c) => fingerOf(c) === st.finger).length / t.length;
+  const top = usable.map((t) => [share(t), t]).filter(([s]) => s).sort((a, b) => b[0] - a[0]).slice(0, 30).map(([, t]) => t);
+  if (top.length) return top;
+  const chars = [...st.map.keys()].filter((c) => c !== " " && fingerOf(c) === st.finger);
+  return chars.length ? Array.from({ length: 12 }, () => pick(chars, 4).join("")) : [];
+}
 
 function newRound() {
   const source = st.mode === "words" ? WORDS[st.lang] : st.mode === "symbols" ? SYMBOL_TOKENS : CODE_LINES;
-  const usable = source.filter(reachable); // só o que este keymap consegue digitar
+  let usable = source.filter(reachable); // só o que este keymap consegue digitar
+  if (st.finger != null) usable = fingerPool(usable);
   const n = st.mode === "words" ? 24 : st.mode === "symbols" ? 14 : 3;
   const text = st.custom ?? (usable.length ? pick(usable, n).join(" ") : ""); // `custom`: treino do coach, uma vez
   st.custom = null;
@@ -85,7 +102,7 @@ function render() {
   const loc = ch == null ? null : locate(st.map, ch);
   const layer = loc && st.data.layers[loc.layer];
   $("#tr-hint").innerHTML = loc
-    ? `Próxima: <kbd>${ch === " " ? "espaço" : esc(ch)}</kbd>` +
+    ? `Próxima: <kbd>${ch === " " ? "espaço" : esc(ch)}</kbd> · <b class="${fgClass(st.fingers[loc.pos])}">${FINGERS[st.fingers[loc.pos]]}</b>` +
       (loc.layer ? ` · segure <b class="via-t">${esc(layer.displayName || layer.name)}</b>` : "") +
       (loc.shift ? ` · com <b class="shift-t">Shift</b>` : "")
     : "";
@@ -113,14 +130,29 @@ function renderHeat() {
     localStorage.removeItem(STATS_KEY);
     render();
   };
-  return (pos) => { const l = heatLevel(heat.get(`${st.heatLayer}:${pos}`)); return l == null ? "heat-none" : "heat-" + l; };
+  return (pos) => { const l = heatLevel(heat.get(`${st.viewLayer}:${pos}`)); return l == null ? "heat-none" : "heat-" + l; };
+}
+
+// Dedos: o teclado colorido pelo dedo que cobre cada tecla, com a taxa de erro de cada
+// dedo no histórico (5 tentativas ou mais).
+function renderFingers() {
+  const sum = FINGERS.map(() => ({ h: 0, m: 0 }));
+  for (const [key, s] of heatByPos(stats, st.map)) {
+    const f = sum[st.fingers[key.split(":")[1]]];
+    f.h += s.h; f.m += s.m;
+  }
+  $("#tr-hint").innerHTML = "Dedos: cada cor é um dedo; o número é a sua taxa de erro. " + FINGERS.map((name, f) => {
+    const { h, m } = sum[f];
+    return `<span class="chip ${fgClass(f)}">${name}${h + m >= 5 ? ` <i>${Math.round((m / (h + m)) * 100)}%</i>` : ""}</span>`;
+  }).join("");
+  return (pos) => fgClass(st.fingers[pos]);
 }
 
 function renderBoard(loc) {
   const { layers, layout, catalog } = st.data;
-  const active = st.heat ? Math.min(st.heatLayer, layers.length - 1) : loc ? loc.layer : 0;
+  const active = st.view ? Math.min(st.viewLayer, layers.length - 1) : loc ? loc.layer : 0;
   const via = active ? layerKeyPos(layers, catalog, active) : null;
-  const board = boardHtml(layout, layers[active].bindings, catalog, st.heat ? renderHeat() : (pos) =>
+  const board = boardHtml(layout, layers[active].bindings, catalog, st.view === "heat" ? renderHeat() : st.view === "fingers" ? renderFingers() : (pos) =>
     loc && pos === loc.pos ? "target" : pos === via ? "via" : loc?.shift && st.shiftPos.has(pos) ? "shift" : "");
   $("#tr-tabs").innerHTML = layers.map((l, i) => `<span data-layer="${i}" class="${i === active ? "active" : ""}">${esc(l.displayName || l.name)}</span>`).join("");
   $("#tr-board").style.aspectRatio = board.ratio;
@@ -173,8 +205,22 @@ $("#tr-modes").onclick = (e) => {
 };
 $("#tr-lang").value = st.lang;
 $("#tr-lang").onchange = (e) => { st.lang = e.target.value; localStorage.setItem("ks.train.lang", st.lang); e.target.blur(); newRound(); };
-$("#tr-heat").onclick = (e) => { st.heat = !st.heat; e.target.classList.toggle("active", st.heat); e.target.blur(); render(); };
-$("#tr-tabs").onclick = (e) => { if (st.heat && e.target.dataset.layer) { st.heatLayer = Number(e.target.dataset.layer); render(); } };
+for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => {
+  st.view = st.view === b.dataset.view ? null : b.dataset.view;
+  for (const o of document.querySelectorAll("[data-view]")) o.classList.toggle("active", o.dataset.view === st.view);
+  b.blur();
+  render();
+};
+$("#tr-tabs").onclick = (e) => { if (st.view && e.target.dataset.layer) { st.viewLayer = Number(e.target.dataset.layer); render(); } };
+$("#tr-finger").onchange = (e) => { st.finger = e.target.value === "" ? null : Number(e.target.value); e.target.blur(); newRound(); };
+// Só os dedos que digitam algum caractere neste keymap e layout (polegar fica de fora: é quase só espaço).
+function fillFingers() {
+  const has = new Set([...st.map.keys()].map(fingerOf));
+  if (!has.has(st.finger)) st.finger = null;
+  $("#tr-finger").innerHTML = `<option value="">Todos os dedos</option>` +
+    FINGERS.map((name, f) => (has.has(f) && f !== 4 && f !== 5 ? `<option value="${f}">${name}</option>` : "")).join("");
+  $("#tr-finger").value = st.finger ?? "";
+}
 $("#tr-again").onclick = (e) => { e.target.blur(); newRound(); };
 
 const { ok, json } = await api("/api/keymap");
@@ -182,6 +228,8 @@ if (ok) {
   st.data = json;
   setLocale(savedLocale());
   st.map = buildCharMap(json.layers, json.catalog, savedLocale());
+  st.fingers = fingerMap(json.layout);
+  fillFingers();
   $("#tr-locale").innerHTML = Object.entries(LOCALES).map(([id, l]) => `<option value="${id}">${l.label}</option>`).join("");
   $("#tr-locale").value = savedLocale();
   // Trocar o layout muda quais caracteres o keymap alcança: recomeça a rodada.
@@ -189,6 +237,7 @@ if (ok) {
     localStorage.setItem("ks.locale", e.target.value);
     setLocale(e.target.value);
     st.map = buildCharMap(json.layers, json.catalog, e.target.value);
+    fillFingers();
     e.target.blur();
     newRound();
   };
