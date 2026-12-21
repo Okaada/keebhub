@@ -16,7 +16,8 @@ export async function call(path, body) {
   const res = await fetch("/api/ai/" + path, body === undefined ? undefined : {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
   });
-  return { ok: res.ok, json: await res.json().catch(() => ({})) };
+  // Resposta que não é JSON (página de erro do proxy): pelo menos o status aparece.
+  return { ok: res.ok, json: await res.json().catch(() => (res.ok ? {} : { error: "HTTP " + res.status })) };
 }
 
 // Campo de busca com a lista do OpenRouter (centenas de modelos): digitar filtra por

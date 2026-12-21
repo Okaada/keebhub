@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validChat, KEY_RE } from "../src/ai/openrouter.js";
+import { validChat, KEY_RE, chat } from "../src/ai/openrouter.js";
 
 test("validChat: modelo + conversa curta system/user/assistant de tamanho limitado", () => {
   const ok = { model: "anthropic/claude-x", messages: [{ role: "system", content: "a" }, { role: "user", content: "b" }] };
@@ -108,12 +108,28 @@ test("coach: chave cifrada por usuário, aberta só no chat, apagada ao desconec
     assert.deepEqual(f.sent, ["Bearer " + key]);
 
     f.rows.set(2, f.rows.get(1)); // linha copiada para outra conta: o contexto do KMS não bate
-    assert.equal((await call("POST", "chat", "bia", ask)).status, 502);
+    assert.equal((await call("POST", "chat", "bia", ask)).status, 503);
     assert.equal(f.sent.length, 1);
 
     assert.equal((await call("POST", "logout", "ana")).status, 200);
     assert.equal(f.rows.has(1), false);
     assert.equal((await call("POST", "chat", "ana", ask)).status, 401);
     assert.equal((await call("POST", "key", "ana", { key }, {})).status, 503); // servidor sem KMS/D1
+  } finally { globalThis.fetch = real; }
+});
+
+test("chat: falha do OpenRouter nunca vira 502/504 (o Cloudflare trocaria o corpo) e leva o motivo", async () => {
+  const ask = { model: "a/b", messages: [{ role: "user", content: "oi" }] };
+  const real = globalThis.fetch;
+  const reply = (status, body) => { globalThis.fetch = async () => ({ ok: status < 400, status, json: async () => body }); };
+  try {
+    reply(502, { error: { message: "Provider returned error" } });
+    assert.deepEqual(await chat("k", ask), { status: 500, json: { error: "Provider returned error" } });
+    reply(504, {});
+    assert.deepEqual(await chat("k", ask), { status: 500, json: { error: "OpenRouter respondeu 504" } });
+    reply(200, { error: { message: "sem resposta do modelo" } }); // 200 sem texto
+    assert.deepEqual(await chat("k", ask), { status: 500, json: { error: "sem resposta do modelo" } });
+    reply(402, { error: { message: "Insufficient credits" } });
+    assert.equal((await chat("k", ask)).status, 402);
   } finally { globalThis.fetch = real; }
 });

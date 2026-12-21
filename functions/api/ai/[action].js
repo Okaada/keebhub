@@ -117,6 +117,7 @@ export async function onRequest({ request, params, env }) {
     return await handler({ request, url, env });
   } catch {
     // KMS ou banco fora do ar. Sem detalhes na resposta nem em log.
-    return json(502, { error: "Não consegui acessar o cofre de chaves. Tente de novo." });
+    // 503 e não 502: o Cloudflare substitui o corpo de um 502 pela página de erro dele.
+    return json(503, { error: "Não consegui acessar o cofre de chaves. Tente de novo." });
   }
 }
