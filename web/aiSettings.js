@@ -83,8 +83,7 @@ function build() {
             <form class="ai-key-form">
               <label for="ai-key-input">Ou cole uma chave <code>sk-or-…</code></label>
               <div class="ai-row">
-                <input type="text" name="username" autocomplete="username" value="openrouter" hidden />
-                <input id="ai-key-input" type="password" name="password" autocomplete="current-password" placeholder="sk-or-…" required />
+                <input id="ai-key-input" type="text" name="api-key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-or-…" required />
                 <button>Usar chave</button>
               </div>
               <p class="pos ai-key-msg" role="alert"></p>

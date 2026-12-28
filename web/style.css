@@ -549,6 +549,8 @@ main.guide {
 .ai-key-form label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--muted); }
 .ai-row { display: flex; gap: 8px; }
 .ai-row input { flex: 1; min-width: 0; }
+/* Chave de API, não senha: mascarada na tela sem type="password". */
+#ai-key-input:not(:placeholder-shown) { -webkit-text-security: disc; }
 .ai-key-msg { margin: 6px 0 0; color: var(--danger-text); }
 .ai-key-msg:empty { display: none; }
 .ai-dialog details { margin-top: 14px; font-size: 13px; color: var(--muted); }

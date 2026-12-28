@@ -47,6 +47,7 @@ const toEnglish = (html) => html
 await mkdir("dist/en", { recursive: true });
 const pages = [
   ["home.html", "index.html"], ["index.html", "editor.html"], ["trainer.html", "trainer.html"], ["docs.html", "docs.html"],
+  ["404.html", "404.html"], // sem ele o Pages responde 200 com a home em qualquer caminho
   ["home.en.html", "en/index.html"], ["docs.en.html", "en/docs.html"],
   ["index.html", "en/editor.html", toEnglish], ["trainer.html", "en/trainer.html", toEnglish],
 ];
